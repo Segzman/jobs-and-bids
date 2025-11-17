@@ -601,6 +601,8 @@ function App() {
     password: '',
     business: '',
   })
+  const [personaChoice, setPersonaChoice] = useState('pro')
+  const [userPersona, setUserPersona] = useState(null)
   const [proProfile, setProProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(false)
   const [profileError, setProfileError] = useState(null)
@@ -697,6 +699,7 @@ function App() {
       const { data } = await supabase.auth.getSession()
       if (active) {
         setSession(data.session)
+        setUserPersona(data.session?.user?.user_metadata?.persona ?? null)
         if (!data.session) {
           setProProfile(null)
           setProfileOnboarding(false)
@@ -708,6 +711,7 @@ function App() {
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)
+      setUserPersona(newSession?.user?.user_metadata?.persona ?? null)
       if (!newSession) {
         setAuthCredentials((creds) => ({ ...creds, password: '' }))
         setProProfile(null)
@@ -775,7 +779,7 @@ function App() {
   }, [supabase])
 
   useEffect(() => {
-    if (!supabase || !session) return
+    if (!supabase || !session || userPersona !== 'pro') return
     let active = true
     setProfileLoading(true)
     setProfileError(null)
@@ -817,7 +821,7 @@ function App() {
     return () => {
       active = false
     }
-  }, [session, supabase])
+  }, [session, supabase, userPersona])
 
   const persistSwipeEvent = useCallback(
     async (payload) => {
@@ -851,15 +855,16 @@ function App() {
 
     try {
       if (authView === 'signUp') {
-        if (!authCredentials.business) {
-          throw new Error('Business name required to create a pro profile.')
+        if (personaChoice === 'pro' && !authCredentials.business) {
+          throw new Error('Business name required for pro accounts.')
         }
         const { error } = await supabase.auth.signUp({
           email: authCredentials.email,
           password: authCredentials.password,
           options: {
             data: {
-              business_name: authCredentials.business,
+              business_name: personaChoice === 'pro' ? authCredentials.business : undefined,
+              persona: personaChoice,
             },
           },
         })
@@ -894,7 +899,7 @@ function App() {
   }
 
   const handleCreateProProfile = async (mode) => {
-    if (!supabase || !session) return
+    if (!supabase || !session || userPersona !== 'pro') return
     setProfileLoading(true)
     setProfileError(null)
 
@@ -1045,6 +1050,7 @@ function App() {
 
   const authDisabled = !supabase
   const isSignUpView = authView === 'signUp'
+  const isProPersona = userPersona === 'pro'
 
   return (
     <div className={`app-shell theme-${activeDeck}`}>
@@ -1363,7 +1369,10 @@ function App() {
             ) : session ? (
               <>
                 <p className="muted">
-                  You’re synced. Head to the Ops Suite to update your availability and bids.
+                  Signed in as {userPersona ?? '—'}.{' '}
+                  {isProPersona
+                    ? 'Head to the Ops Suite to update your availability and bids.'
+                    : 'You are in homeowner mode — swipe jobs + invite pros.'}
                 </p>
                 <button type="button" className="auth-cta" onClick={handleSignOut}>
                   Sign out
@@ -1371,6 +1380,29 @@ function App() {
               </>
             ) : (
               <form className="auth-form" onSubmit={handleAuthSubmit}>
+                {isSignUpView && (
+                  <div className="persona-selector">
+                    <span>This choice can’t be changed later.</span>
+                    <div className="persona-options">
+                      <button
+                        type="button"
+                        className={`persona-btn ${personaChoice === 'homeowner' ? 'active' : ''}`}
+                        onClick={() => setPersonaChoice('homeowner')}
+                      >
+                        <strong>Homeowner / requester</strong>
+                        <span>Swipe jobs, post projects, invite pros.</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={`persona-btn ${personaChoice === 'pro' ? 'active' : ''}`}
+                        onClick={() => setPersonaChoice('pro')}
+                      >
+                        <strong>Business / service pro</strong>
+                        <span>Bid on jobs, manage Ops Suite tools.</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <label>
                   <span>Email</span>
                   <input
@@ -1389,7 +1421,7 @@ function App() {
                     required
                   />
                 </label>
-                {isSignUpView && (
+                {isSignUpView && personaChoice === 'pro' && (
                   <label>
                     <span>Business name</span>
                     <input
@@ -1412,6 +1444,10 @@ function App() {
                     setAuthView(isSignUpView ? 'signIn' : 'signUp')
                     setAuthError(null)
                     setAuthSuccess(null)
+                    if (!isSignUpView) {
+                      setPersonaChoice('pro')
+                      setAuthCredentials((prev) => ({ ...prev, business: '' }))
+                    }
                   }}
                 >
                   {isSignUpView ? 'Already have an account? Log in' : 'Need an account? Sign up'}
@@ -1494,7 +1530,7 @@ function App() {
         </aside>
       </main>
 
-      {profileOnboarding && session && (
+      {profileOnboarding && session && isProPersona && (
         <div className="onboarding-overlay">
           <div className="onboarding-card">
             <span className="label">Pro profile setup</span>
