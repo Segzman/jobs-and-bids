@@ -601,6 +601,10 @@ function App() {
     password: '',
     business: '',
   })
+  const [proProfile, setProProfile] = useState(null)
+  const [profileLoading, setProfileLoading] = useState(false)
+  const [profileError, setProfileError] = useState(null)
+  const [profileOnboarding, setProfileOnboarding] = useState(false)
 
   const cards = activeDeck === 'requests' ? requestDeck : prosDeck
   const deckLength = cards.length || 1
@@ -693,6 +697,10 @@ function App() {
       const { data } = await supabase.auth.getSession()
       if (active) {
         setSession(data.session)
+        if (!data.session) {
+          setProProfile(null)
+          setProfileOnboarding(false)
+        }
       }
     }
 
@@ -702,6 +710,8 @@ function App() {
       setSession(newSession)
       if (!newSession) {
         setAuthCredentials((creds) => ({ ...creds, password: '' }))
+        setProProfile(null)
+        setProfileOnboarding(false)
       }
     })
 
@@ -763,6 +773,51 @@ function App() {
       ignore = true
     }
   }, [supabase])
+
+  useEffect(() => {
+    if (!supabase || !session) return
+    let active = true
+    setProfileLoading(true)
+    setProfileError(null)
+
+    const loadProfile = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('service_pros')
+          .select('*')
+          .eq('auth_user', session.user.id)
+          .maybeSingle()
+
+        if (error && error.code !== 'PGRST116') {
+          throw error
+        }
+
+        if (active) {
+          if (data) {
+            setProProfile(data)
+            setProfileOnboarding(false)
+          } else {
+            setProProfile(null)
+            setProfileOnboarding(true)
+          }
+        }
+      } catch (error) {
+        if (active) {
+          setProfileError(error?.message ?? 'Failed to load your pro profile')
+        }
+      } finally {
+        if (active) {
+          setProfileLoading(false)
+        }
+      }
+    }
+
+    loadProfile()
+
+    return () => {
+      active = false
+    }
+  }, [session, supabase])
 
   const persistSwipeEvent = useCallback(
     async (payload) => {
@@ -836,6 +891,76 @@ function App() {
       ...prev,
       [field]: value,
     }))
+  }
+
+  const handleCreateProProfile = async (mode) => {
+    if (!supabase || !session) return
+    setProfileLoading(true)
+    setProfileError(null)
+
+    const sampleSource = seedServicePros[0]
+    const payload =
+      mode === 'sample'
+        ? {
+            title: sampleSource.title,
+            owner: sampleSource.owner,
+            description: sampleSource.description,
+            rating: sampleSource.rating,
+            reviews: sampleSource.reviews,
+            specialties: sampleSource.specialties,
+            badges: sampleSource.badges,
+            boosts: sampleSource.boosts,
+            availability: sampleSource.availability,
+            min_bid: sampleSource.minBid,
+            last_win: sampleSource.lastWin,
+            travel: sampleSource.travel,
+            stats: sampleSource.stats,
+            recent_wins: sampleSource.recentWins,
+            profile_image: sampleSource.profileImage,
+            cover_image: sampleSource.coverImage,
+            abilities: sampleSource.abilities,
+            work_samples: sampleSource.workSamples,
+            workflow_tools: sampleSource.workflowTools,
+            productivity_upgrades: sampleSource.productivityUpgrades,
+          }
+        : {
+            title: authCredentials.business || 'New business',
+            owner: authCredentials.business || 'Owner',
+            description: 'Update your services from the Ops Suite.',
+            rating: 5,
+            reviews: 0,
+            specialties: [],
+            badges: [],
+            boosts: [],
+            availability: 'Set availability',
+            min_bid: 'Set min bid',
+            last_win: 'Log your first win',
+            travel: 'Local',
+            stats: [],
+            recent_wins: [],
+            profile_image: '',
+            cover_image: '',
+            abilities: [],
+            work_samples: [],
+            workflow_tools: [],
+            productivity_upgrades: [],
+          }
+
+    try {
+      const { data, error } = await supabase
+        .from('service_pros')
+        .insert([{ ...payload, auth_user: session.user.id }])
+        .select()
+        .maybeSingle()
+
+      if (error) throw error
+      setProProfile(data)
+      setProfileOnboarding(false)
+    } catch (error) {
+      setProfileError(error?.message ?? 'Unable to create profile')
+    } finally {
+      setProfileLoading(false)
+    }
   }
 
   const handleAction = (direction) => {
@@ -1368,6 +1493,42 @@ function App() {
           </div>
         </aside>
       </main>
+
+      {profileOnboarding && session && (
+        <div className="onboarding-overlay">
+          <div className="onboarding-card">
+            <span className="label">Pro profile setup</span>
+            <h2>Spin up your storefront</h2>
+            <p>
+              Choose how you want to start. Use a blank profile to keep everything empty or load our
+              sample to see a fully built card you can edit later.
+            </p>
+            {profileError && <p className="auth-error">{profileError}</p>}
+            <div className="onboarding-actions">
+              <button
+                type="button"
+                className="auth-cta"
+                onClick={() => handleCreateProProfile('sample')}
+                disabled={profileLoading}
+              >
+                {profileLoading ? 'Working…' : 'Load sample profile'}
+              </button>
+              <button
+                type="button"
+                className="auth-secondary"
+                onClick={() => handleCreateProProfile('blank')}
+                disabled={profileLoading}
+              >
+                Start from scratch
+              </button>
+            </div>
+            <p className="muted small">
+              Nothing is pushed to Supabase until you choose. You can always edit or delete your
+              profile later.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

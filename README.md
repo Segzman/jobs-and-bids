@@ -47,3 +47,4 @@ Swipe actions (match/skip/save) keep working offline, but when Supabase creds ar
 - Supabase Auth (email + password) powers pro account creation and login directly from the sidebar.
 - Enable email/password in your Supabase project, then create users via the embedded form; sign-ups store `business_name` inside the user’s metadata.
 - Signed-in pros see their email + quick access to the Ops Suite, while signed-out visitors can toggle between “Create account” and “Log in”.
+- After signing up, the app shows an onboarding modal asking whether to auto-load a sample profile or start from scratch; no dummy data is pushed to Supabase unless the pro explicitly chooses the sample option.

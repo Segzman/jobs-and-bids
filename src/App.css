@@ -714,6 +714,59 @@
   margin: 0;
 }
 
+.auth-secondary {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.7rem;
+  background: transparent;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  backdrop-filter: blur(10px);
+  background: rgba(5, 6, 11, 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  z-index: 10;
+}
+
+.onboarding-card {
+  max-width: 480px;
+  background: rgba(7, 9, 20, 0.95);
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  padding: 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.onboarding-card h2 {
+  margin: 0;
+}
+
+.onboarding-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.onboarding-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.onboarding-card .small {
+  font-size: 0.75rem;
+}
+
 .platform-suite {
   border-radius: 22px;
   border: 1px solid var(--border);
