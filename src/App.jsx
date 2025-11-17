@@ -577,6 +577,33 @@ const platformTools = [
   },
 ]
 
+const sampleThreads = [
+  {
+    id: 'thread-avery',
+    name: 'Avery · Willow Glen',
+    job: 'Weekly lawn rescue',
+    deck: 'requests',
+    lastActive: '2m ago',
+    status: 'Awaiting ETA confirm',
+    messages: [
+      { id: buildId('msg'), from: 'client', text: 'Hey! Can you still make 7:15 tomorrow?', timestamp: '7:58 PM' },
+      { id: buildId('msg'), from: 'pro', text: 'Yep, crew will roll up 7:10. Any gate codes changed?', timestamp: '7:59 PM' },
+      { id: buildId('msg'), from: 'client', text: 'Same keypad. I’ll leave tip in the app.', timestamp: '8:00 PM' },
+    ],
+  },
+  {
+    id: 'thread-noah',
+    name: 'Noah · Temescal',
+    job: 'Backyard string lights',
+    deck: 'requests',
+    lastActive: '1h ago',
+    status: 'Proposal sent',
+    messages: [
+      { id: buildId('msg'), from: 'pro', text: 'Uploading a sketch now 👇', timestamp: '6:30 PM' },
+    ],
+  },
+]
+
 function App() {
   const [activeDeck, setActiveDeck] = useState('requests')
   const [requestDeck, setRequestDeck] = useState(seedJobRequests)
@@ -607,6 +634,12 @@ function App() {
   const [profileLoading, setProfileLoading] = useState(false)
   const [profileError, setProfileError] = useState(null)
   const [profileOnboarding, setProfileOnboarding] = useState(false)
+  const [messageThreads, setMessageThreads] = useState(sampleThreads)
+  const [selectedThreadId, setSelectedThreadId] = useState(sampleThreads[0]?.id ?? null)
+  const [messageInput, setMessageInput] = useState('')
+  const [betaOptIns, setBetaOptIns] = useState({})
+  const [mobileView, setMobileView] = useState('swipe')
+  const [isMobile, setIsMobile] = useState(false)
 
   const cards = activeDeck === 'requests' ? requestDeck : prosDeck
   const deckLength = cards.length || 1
@@ -777,6 +810,15 @@ function App() {
       ignore = true
     }
   }, [supabase])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const mediaQuery = window.matchMedia('(max-width: 900px)')
+    const handleChange = (event) => setIsMobile(event.matches)
+    setIsMobile(mediaQuery.matches)
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
 
   useEffect(() => {
     if (!supabase || !session || userPersona !== 'pro') return
@@ -968,6 +1010,47 @@ function App() {
     }
   }
 
+  const handleThreadSelect = (threadId) => {
+    setSelectedThreadId(threadId)
+    if (isMobile) {
+      setMobileView('messages')
+    }
+  }
+
+  const handleSendMessage = (event) => {
+    event?.preventDefault?.()
+    const trimmed = messageInput.trim()
+    if (!trimmed || !selectedThread) return
+
+    const outgoing = {
+      id: buildId('msg'),
+      from: 'pro',
+      text: trimmed,
+      timestamp: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+    }
+
+    setMessageThreads((prev) =>
+      prev.map((thread) =>
+        thread.id === selectedThread.id
+          ? {
+              ...thread,
+              messages: [...thread.messages, outgoing],
+              lastActive: 'Just now',
+              status: 'Reply sent',
+            }
+          : thread,
+      ),
+    )
+    setMessageInput('')
+  }
+
+  const handleBetaOptIn = (toolId) => {
+    setBetaOptIns((prev) => ({
+      ...prev,
+      [toolId]: !prev[toolId],
+    }))
+  }
+
   const handleAction = (direction) => {
     if (swipeDirection) return
     const liked = direction === 'right'
@@ -1051,6 +1134,69 @@ function App() {
   const authDisabled = !supabase
   const isSignUpView = authView === 'signUp'
   const isProPersona = userPersona === 'pro'
+  const selectedThread =
+    messageThreads.find((thread) => thread.id === selectedThreadId) ?? messageThreads[0] ?? null
+  const canSendMessage = Boolean(messageInput.trim())
+  const renderMessagingPanel = (variant = 'desktop') => (
+    <div className={`messages-card ${variant}`}>
+      <div className="messages-list">
+        {messageThreads.map((thread) => (
+          <button
+            key={thread.id}
+            type="button"
+            className={`thread-item ${thread.id === selectedThread?.id ? 'active' : ''}`}
+            onClick={() => handleThreadSelect(thread.id)}
+          >
+            <div>
+              <strong>{thread.name}</strong>
+              <span>{thread.job}</span>
+            </div>
+            <div className="thread-meta">
+              <span>{thread.status}</span>
+              <span>{thread.lastActive}</span>
+            </div>
+          </button>
+        ))}
+      </div>
+      <div className="thread-panel">
+        {selectedThread ? (
+          <>
+            <div className="thread-head">
+              <div>
+                <strong>{selectedThread.name}</strong>
+                <span>{selectedThread.job}</span>
+              </div>
+              <span>{selectedThread.status}</span>
+            </div>
+            <div className="thread-body">
+              {selectedThread.messages.map((message) => (
+                <div
+                  key={message.id}
+                  className={`chat-bubble ${message.from === 'pro' ? 'self' : 'client'}`}
+                >
+                  <p>{message.text}</p>
+                  <span>{message.timestamp}</span>
+                </div>
+              ))}
+            </div>
+            <form className="chat-input" onSubmit={handleSendMessage}>
+              <input
+                type="text"
+                value={messageInput}
+                onChange={(event) => setMessageInput(event.target.value)}
+                placeholder="Drop a note…"
+              />
+              <button type="submit" disabled={!canSendMessage}>
+                Send
+              </button>
+            </form>
+          </>
+        ) : (
+          <p className="muted">Select a chat to start messaging.</p>
+        )}
+      </div>
+    </div>
+  )
 
   return (
     <div className={`app-shell theme-${activeDeck}`}>
@@ -1097,7 +1243,8 @@ function App() {
         </div>
       </header>
 
-      <main className="layout">
+      <main className={`layout ${isMobile ? 'layout-mobile' : ''}`}>
+        {(!isMobile || mobileView === 'swipe') && (
         <section className="stage">
           <div className="progress-bar">
             <div className="progress-track">
@@ -1340,7 +1487,8 @@ function App() {
             ))}
           </div>
         </section>
-
+        )}
+        {(!isMobile || mobileView === 'ops') && (
         <aside className="sidebar">
           <div className="streak-card">
             <div className="streak-top">
@@ -1480,10 +1628,21 @@ function App() {
                   <strong>{tool.title}</strong>
                   <span className="platform-tagline">{tool.tagline}</span>
                   <p>{tool.description}</p>
+                  {tool.status === 'Beta' && (
+                    <button
+                      type="button"
+                      className={`beta-btn ${betaOptIns[tool.id] ? 'joined' : ''}`}
+                      onClick={() => handleBetaOptIn(tool.id)}
+                    >
+                      {betaOptIns[tool.id] ? 'Beta joined' : 'Join beta'}
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
           </div>
+
+          <div className="messages-wrapper">{renderMessagingPanel('desktop')}</div>
 
           <div className="match-feed">
             <h4>Recent matches</h4>
@@ -1528,7 +1687,38 @@ function App() {
             )}
           </div>
         </aside>
+        )}
+
+        {isMobile && mobileView === 'messages' && (
+          <section className="messages-mobile">{renderMessagingPanel('mobile')}</section>
+        )}
       </main>
+
+      {isMobile && (
+        <nav className="mobile-nav">
+          <button
+            type="button"
+            className={mobileView === 'swipe' ? 'active' : ''}
+            onClick={() => setMobileView('swipe')}
+          >
+            Swipe
+          </button>
+          <button
+            type="button"
+            className={mobileView === 'messages' ? 'active' : ''}
+            onClick={() => setMobileView('messages')}
+          >
+            Messages
+          </button>
+          <button
+            type="button"
+            className={mobileView === 'ops' ? 'active' : ''}
+            onClick={() => setMobileView('ops')}
+          >
+            Ops
+          </button>
+        </nav>
+      )}
 
       {profileOnboarding && session && isProPersona && (
         <div className="onboarding-overlay">

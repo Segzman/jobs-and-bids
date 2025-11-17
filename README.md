@@ -48,3 +48,9 @@ Swipe actions (match/skip/save) keep working offline, but when Supabase creds ar
 - Enable email/password in your Supabase project, then create users via the embedded form; sign-ups store `business_name` inside the user’s metadata.
 - Signed-in pros see their email + quick access to the Ops Suite, while signed-out visitors can toggle between “Create account” and “Log in”.
 - After signing up, the app shows an onboarding modal asking whether to auto-load a sample profile or start from scratch; no dummy data is pushed to Supabase unless the pro explicitly chooses the sample option.
+
+## Mobile & messaging updates
+
+- Mobile users get a Tinder-style bottom nav with tabs for `Swipe`, `Messages`, and `Ops`, plus a stacked-card look and action buttons.
+- In-app messaging keeps lightweight sample conversations; you can select a thread, reply, and watch timestamps update (stateful only).
+- Ops Suite now includes beta opt-in buttons so teams can “Join beta” for features like Source Concierge without leaving the dashboard.
