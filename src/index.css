@@ -2,17 +2,33 @@
   font-family: 'Inter', 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  background-color: #05060b;
-  color: #f5f7ff;
+  background-color: #05060f;
+  color: #f9fbff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --surface: rgba(12, 14, 26, 0.9);
-  --border: rgba(255, 255, 255, 0.08);
-  --muted: rgba(229, 233, 255, 0.7);
-  --requests-accent: #6f5bff;
-  --pros-accent: #ff7b89;
+  --bg-primary: #05060f;
+  --bg-requests: #080a18;
+  --bg-pros: #0a0d1f;
+  --surface: #0f1324;
+  --surface-alt: #151a31;
+  --surface-strong: #1a1f39;
+  --border: rgba(255, 255, 255, 0.18);
+  --border-strong: rgba(255, 255, 255, 0.35);
+  --muted: rgba(225, 233, 255, 0.78);
+  --text-primary: #f9fbff;
+  --requests-accent: #8c7dff;
+  --pros-accent: #ff884c;
+  --accent-mint: #55f0c5;
+  --accent-sun: #ffd45e;
+  --accent-pink: #ff7ed3;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-xl: 36px;
+  --shadow-soft: 0 20px 55px rgba(5, 6, 18, 0.5);
+  --shadow-strong: 0 40px 90px rgba(3, 4, 10, 0.6);
 }
 
 * {
@@ -22,8 +38,8 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: #05060b;
-  color: #f5f7ff;
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 #root {

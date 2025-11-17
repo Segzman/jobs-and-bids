@@ -2,173 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { supabase, hasSupabaseConfig } from './lib/supabaseClient.js'
 
-const seedJobRequests = [
-  {
-    id: 'req-1',
-    title: 'Weekly lawn rescue',
-    requester: 'Avery · Willow Glen',
-    description:
-      '800 sq ft front lawn needs mow + edge before Saturday open house. Bring your own battery gear (we have outdoor plug).',
-    budget: '$75 - $95 / visit',
-    timeframe: 'Tomorrow · 7:00-10:00 AM arrival',
-    location: 'San Jose, CA',
-    tags: ['Lawn care', 'Recurring', 'Eco-friendly'],
-    highlights: [
-      'Tip bonus for walkway cleanup',
-      'Gate + bin codes unlock after match',
-      'HOA is cool with early start before 9am',
-    ],
-    bids: [
-      {
-        id: 'bid-1',
-        name: 'BrightSide Yards',
-        amount: '$82',
-        eta: '7:30 AM arrival',
-        rating: 4.9,
-        reviews: 87,
-        badges: ['Top bid', 'Insured'],
-      },
-      {
-        id: 'bid-2',
-        name: 'SwiftCut Crew',
-        amount: '$90',
-        eta: 'Equipment on-site',
-        rating: 4.8,
-        reviews: 52,
-        badges: ['Recurring ready'],
-      },
-      {
-        id: 'bid-3',
-        name: "Toro's Yard Lab",
-        amount: '$88',
-        eta: 'Flexible arrival',
-        rating: 5,
-        reviews: 31,
-        badges: ['Combo trim', 'Pet-safe'],
-      },
-    ],
-    stats: [
-      { label: 'Watchers', value: '12' },
-      { label: 'Shortlisted', value: '5' },
-      { label: 'Live bids', value: '3' },
-    ],
-  },
-  {
-    id: 'req-2',
-    title: 'Backyard string lights install',
-    requester: 'Noah · Temescal',
-    description:
-      'Need 48 ft of bistro lights hung over a redwood deck. Poles + hardware ready, just need a careful ladder human.',
-    budget: '$350 labor + materials reimbursed',
-    timeframe: 'Saturday sunset setup',
-    location: 'Oakland, CA',
-    tags: ['Handyman', 'Lighting', 'One-time'],
-    highlights: [
-      'Stud finder + drill available on-site',
-      'Will approve material receipts instantly',
-      'Need tidy cable management for reels',
-    ],
-    bids: [
-      {
-        id: 'bid-4',
-        name: 'Anchor & Beam',
-        amount: '$360',
-        eta: 'Arrive 3:45 PM',
-        rating: 4.9,
-        reviews: 111,
-        badges: ['Lighting wiz'],
-      },
-      {
-        id: 'bid-5',
-        name: 'Glowline Pros',
-        amount: '$385',
-        eta: 'Crew of two',
-        rating: 5,
-        reviews: 64,
-        badges: ['2-year warranty'],
-      },
-    ],
-    stats: [
-      { label: 'Watchers', value: '18' },
-      { label: 'Shortlisted', value: '9' },
-      { label: 'Live bids', value: '2' },
-    ],
-  },
-  {
-    id: 'req-3',
-    title: 'Sunday pop-up brunch prep',
-    requester: 'Lena · Mission District',
-    description:
-      'Need a culinary pro to prep mise en place + plating for a 35-person brunch pop-up. Commercial kitchen reserved.',
-    budget: '$420 flat + tips',
-    timeframe: 'Sunday · 6 AM call time',
-    location: 'San Francisco, CA',
-    tags: ['Chef', 'Event', 'Rush job'],
-    highlights: [
-      'Menu + prep list ready to share',
-      'Need someone comfortable delegating food runners',
-      'Health permit + ServSafe badge preferred',
-    ],
-    bids: [
-      {
-        id: 'bid-6',
-        name: 'Brunch Cartel',
-        amount: '$450',
-        eta: 'Culinary duo',
-        rating: 4.95,
-        reviews: 203,
-        badges: ['Event specialist'],
-      },
-      {
-        id: 'bid-7',
-        name: 'Garde Manger Lab',
-        amount: '$430',
-        eta: 'Prep done night before',
-        rating: 4.7,
-        reviews: 47,
-        badges: ['ServSafe'],
-      },
-    ],
-    stats: [
-      { label: 'Watchers', value: '24' },
-      { label: 'Shortlisted', value: '11' },
-      { label: 'Live bids', value: '2' },
-    ],
-  },
-  {
-    id: 'req-4',
-    title: 'Nursery mural + accent wall',
-    requester: 'Priya · Fremont',
-    description:
-      'Looking for a painter/artist to create a soft botanical mural + apply limewash on an accent wall before baby arrives.',
-    budget: '$820 - $950',
-    timeframe: 'Anytime this week',
-    location: 'Fremont, CA',
-    tags: ['Painting', 'Decor', 'Family home'],
-    highlights: [
-      'Low-odor paint only',
-      'Pinterest board ready for inspo',
-      'Room cleared + drop cloths provided',
-    ],
-    bids: [
-      {
-        id: 'bid-8',
-        name: 'Bloomwall Studio',
-        amount: '$900',
-        eta: 'Two visits',
-        rating: 5,
-        reviews: 71,
-        badges: ['Kid-safe'],
-      },
-    ],
-    stats: [
-      { label: 'Watchers', value: '15' },
-      { label: 'Shortlisted', value: '6' },
-      { label: 'Live bids', value: '1' },
-    ],
-  },
-]
-
 const seedServicePros = [
   {
     id: 'pro-1',
@@ -577,37 +410,10 @@ const platformTools = [
   },
 ]
 
-const sampleThreads = [
-  {
-    id: 'thread-avery',
-    name: 'Avery · Willow Glen',
-    job: 'Weekly lawn rescue',
-    deck: 'requests',
-    lastActive: '2m ago',
-    status: 'Awaiting ETA confirm',
-    messages: [
-      { id: buildId('msg'), from: 'client', text: 'Hey! Can you still make 7:15 tomorrow?', timestamp: '7:58 PM' },
-      { id: buildId('msg'), from: 'pro', text: 'Yep, crew will roll up 7:10. Any gate codes changed?', timestamp: '7:59 PM' },
-      { id: buildId('msg'), from: 'client', text: 'Same keypad. I’ll leave tip in the app.', timestamp: '8:00 PM' },
-    ],
-  },
-  {
-    id: 'thread-noah',
-    name: 'Noah · Temescal',
-    job: 'Backyard string lights',
-    deck: 'requests',
-    lastActive: '1h ago',
-    status: 'Proposal sent',
-    messages: [
-      { id: buildId('msg'), from: 'pro', text: 'Uploading a sketch now 👇', timestamp: '6:30 PM' },
-    ],
-  },
-]
-
 function App() {
   const [activeDeck, setActiveDeck] = useState('requests')
-  const [requestDeck, setRequestDeck] = useState(seedJobRequests)
-  const [prosDeck, setProsDeck] = useState(seedServicePros)
+  const [requestDeck, setRequestDeck] = useState([])
+  const [prosDeck, setProsDeck] = useState([])
   const [cardIndices, setCardIndices] = useState({ requests: 0, pros: 0 })
   const [swipeDirection, setSwipeDirection] = useState(null)
   const [streak, setStreak] = useState(0)
@@ -634,21 +440,49 @@ function App() {
   const [profileLoading, setProfileLoading] = useState(false)
   const [profileError, setProfileError] = useState(null)
   const [profileOnboarding, setProfileOnboarding] = useState(false)
-  const [messageThreads, setMessageThreads] = useState(sampleThreads)
-  const [selectedThreadId, setSelectedThreadId] = useState(sampleThreads[0]?.id ?? null)
+  const [messageThreads, setMessageThreads] = useState([])
+  const [selectedThreadId, setSelectedThreadId] = useState(null)
   const [messageInput, setMessageInput] = useState('')
   const [betaOptIns, setBetaOptIns] = useState({})
-  const [mobileView, setMobileView] = useState('swipe')
+  const [activeView, setActiveView] = useState('feed')
   const [isMobile, setIsMobile] = useState(false)
+  const [homeownerProfile, setHomeownerProfile] = useState(null)
+  const [homeownerForm, setHomeownerForm] = useState({
+    displayName: '',
+    neighborhood: '',
+    notes: '',
+  })
+  const [proProfileForm, setProProfileForm] = useState({
+    title: '',
+    owner: '',
+    description: '',
+    availability: '',
+    minBid: '',
+    workflow: '',
+  })
+  const [accountSaving, setAccountSaving] = useState(false)
+  const [accountMessage, setAccountMessage] = useState(null)
+  const [accountError, setAccountError] = useState(null)
+  const [showRequestPanel, setShowRequestPanel] = useState(false)
+  const [requestForm, setRequestForm] = useState({
+    title: '',
+    description: '',
+    budget: '',
+  })
+  const [requestToast, setRequestToast] = useState(null)
 
   const cards = activeDeck === 'requests' ? requestDeck : prosDeck
-  const deckLength = cards.length || 1
+  const hasDeckData = cards.length > 0
+  const deckLength = hasDeckData ? cards.length : 0
   const isRequestDeck = activeDeck === 'requests'
-  const activeIndex = cardIndices[activeDeck] % deckLength
-  const activeCard = cards[activeIndex] ?? cards[0]
-  const nextCard = cards[(activeIndex + 1) % deckLength] ?? cards[0]
+  const activeIndex = hasDeckData ? cardIndices[activeDeck] % deckLength : 0
+  const activeCard = hasDeckData ? cards[activeIndex] : null
+  const nextCard = hasDeckData ? cards[(activeIndex + 1) % deckLength] : null
   const deckInfo = deckConfig[activeDeck]
-  const queueProgress = ((activeIndex + 1) / deckLength) * 100
+  const queueProgress = hasDeckData ? ((activeIndex + 1) / deckLength) * 100 : 0
+
+  const isProPersona = userPersona === 'pro'
+  const isHomeowner = userPersona === 'homeowner'
 
   const deckHint = isRequestDeck
     ? 'Swipe right to lock in a bid. Your rating, badges, and ETA are what homeowners see first.'
@@ -699,12 +533,10 @@ function App() {
         }
 
         if (!ignore) {
-          if (Array.isArray(requestRows) && requestRows.length) {
-            setRequestDeck(requestRows.map((row) => normalizeRequestRow(row)))
-          }
-          if (Array.isArray(proRows) && proRows.length) {
-            setProsDeck(proRows.map((row) => normalizeProRow(row)))
-          }
+          setRequestDeck(
+            Array.isArray(requestRows) ? requestRows.map((row) => normalizeRequestRow(row)) : [],
+          )
+          setProsDeck(Array.isArray(proRows) ? proRows.map((row) => normalizeProRow(row)) : [])
         }
       } catch (error) {
         if (!ignore) {
@@ -757,6 +589,26 @@ function App() {
       listener?.subscription?.unsubscribe?.()
     }
   }, [supabase])
+
+  useEffect(() => {
+    if (isHomeowner && activeDeck !== 'pros') {
+      setActiveDeck('pros')
+    } else if (isProPersona && activeDeck !== 'requests') {
+      setActiveDeck('requests')
+    }
+  }, [activeDeck, isHomeowner, isProPersona])
+
+  useEffect(() => {
+    setActiveView('feed')
+  }, [isHomeowner, isProPersona])
+
+  useEffect(() => {
+    if (!isProPersona && activeView === 'ops') {
+      setActiveView('feed')
+    } else if (!isHomeowner && activeView === 'request') {
+      setActiveView('feed')
+    }
+  }, [activeView, isHomeowner, isProPersona])
 
   useEffect(() => {
     if (!supabase) return
@@ -865,6 +717,77 @@ function App() {
     }
   }, [session, supabase, userPersona])
 
+  useEffect(() => {
+    if (!proProfile) {
+      setProProfileForm({
+        title: '',
+        owner: '',
+        description: '',
+        availability: '',
+        minBid: '',
+        workflow: '',
+      })
+      return
+    }
+
+    setProProfileForm({
+      title: proProfile.title ?? proProfile.business_name ?? '',
+      owner: proProfile.owner ?? proProfile.point_of_contact ?? '',
+      description: proProfile.description ?? '',
+      availability: proProfile.availability ?? '',
+      minBid: proProfile.min_bid ?? proProfile.minBid ?? '',
+      workflow: toArray(proProfile.workflow_tools).join('\n'),
+    })
+  }, [proProfile])
+
+  useEffect(() => {
+    if (!supabase || !session || !isHomeowner) {
+      setHomeownerProfile(null)
+      setHomeownerForm({
+        displayName: '',
+        neighborhood: '',
+        notes: '',
+      })
+      return
+    }
+
+    let ignore = false
+    setAccountError(null)
+
+    const loadHomeowner = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('homeowners')
+          .select('*')
+          .eq('auth_user', session.user.id)
+          .maybeSingle()
+
+        if (error && error.code !== 'PGRST116') {
+          throw error
+        }
+
+        if (!ignore) {
+          setHomeownerProfile(data ?? null)
+          setHomeownerForm({
+            displayName: data?.display_name ?? data?.name ?? '',
+            neighborhood: data?.neighborhood ?? '',
+            notes: data?.notes ?? '',
+          })
+        }
+      } catch (error) {
+        if (!ignore) {
+          setAccountError(error?.message ?? 'Failed to load homeowner profile')
+        }
+      }
+    }
+
+    loadHomeowner()
+
+    return () => {
+      ignore = true
+    }
+  }, [isHomeowner, session, supabase])
+
   const persistSwipeEvent = useCallback(
     async (payload) => {
       if (!supabase) return
@@ -911,13 +834,24 @@ function App() {
           },
         })
         if (error) throw error
-        setAuthSuccess('Check your inbox to confirm your pro account.')
+        setAuthSuccess('Check your inbox to confirm your account.')
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: authCredentials.email,
           password: authCredentials.password,
         })
         if (error) throw error
+        if (data?.user && personaChoice) {
+          await supabase.auth.updateUser({
+            data: {
+              persona: personaChoice,
+              business_name:
+                personaChoice === 'pro' && authCredentials.business
+                  ? authCredentials.business
+                  : undefined,
+            },
+          })
+        }
         setAuthSuccess('Signed in — welcome back!')
       }
     } catch (error) {
@@ -1010,10 +944,21 @@ function App() {
     }
   }
 
+  useEffect(() => {
+    if (messageThreads.length === 0) {
+      setSelectedThreadId(null)
+      return
+    }
+
+    if (!selectedThreadId) {
+      setSelectedThreadId(messageThreads[0].id)
+    }
+  }, [messageThreads, selectedThreadId])
+
   const handleThreadSelect = (threadId) => {
     setSelectedThreadId(threadId)
     if (isMobile) {
-      setMobileView('messages')
+      setActiveView('messages')
     }
   }
 
@@ -1024,7 +969,7 @@ function App() {
 
     const outgoing = {
       id: buildId('msg'),
-      from: 'pro',
+      from: 'self',
       text: trimmed,
       timestamp: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
     }
@@ -1035,7 +980,7 @@ function App() {
           ? {
               ...thread,
               messages: [...thread.messages, outgoing],
-              lastActive: 'Just now',
+              lastActive: outgoing.timestamp,
               status: 'Reply sent',
             }
           : thread,
@@ -1051,8 +996,35 @@ function App() {
     }))
   }
 
+  const createThreadFromMatch = (cardSnapshot) => {
+    if (!cardSnapshot?.id) return
+    const threadId = `thread-${cardSnapshot.id}-${cardSnapshot.deck}`
+    const matchName =
+      cardSnapshot.deck === 'requests'
+        ? cardSnapshot.requester ?? 'Neighbor'
+        : cardSnapshot.owner ?? cardSnapshot.title
+    const initialStatus = isProPersona ? 'Awaiting homeowner reply' : 'Waiting on pro'
+
+    setMessageThreads((prev) => {
+      if (prev.some((thread) => thread.id === threadId)) return prev
+      return [
+        {
+          id: threadId,
+          deck: cardSnapshot.deck,
+          name: matchName,
+          job: cardSnapshot.title,
+          lastActive: 'Just now',
+          status: initialStatus,
+          messages: [],
+        },
+        ...prev,
+      ]
+    })
+    setSelectedThreadId((prev) => prev ?? threadId)
+  }
+
   const handleAction = (direction) => {
-    if (swipeDirection) return
+    if (swipeDirection || !activeCard) return
     const liked = direction === 'right'
     const saved = direction === 'up'
     const cardSnapshot = {
@@ -1085,13 +1057,17 @@ function App() {
     })
 
     window.setTimeout(() => {
-      setCardIndices((prev) => ({
-        ...prev,
-        [activeDeck]: (prev[activeDeck] + 1) % deckLength,
-      }))
+      const deckSize = cards.length
+      if (deckSize) {
+        setCardIndices((prev) => ({
+          ...prev,
+          [activeDeck]: (prev[activeDeck] + 1) % deckSize,
+        }))
+      }
       setSwipeDirection(null)
 
       if (liked) {
+        createThreadFromMatch(cardSnapshot)
         setMatchesSent((count) => count + 1)
         setStreak((prev) => prev + 1)
         setRecentMatches((prev) => {
@@ -1122,6 +1098,114 @@ function App() {
     }, 240)
   }
 
+  const handleRequestFieldChange = (field, value) => {
+    setRequestForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }))
+  }
+
+  const dismissRequestPanel = () => {
+    setShowRequestPanel(false)
+  }
+
+  const handleDraftRequest = (event) => {
+    event?.preventDefault?.()
+    if (!requestForm.title.trim() || !requestForm.description.trim()) {
+      setRequestToast('Add a title and description to draft a request.')
+      window.setTimeout(() => setRequestToast(null), 2600)
+      return
+    }
+
+    setRequestToast('Request saved as draft — match a pro to publish.')
+    setRequestForm({ title: '', description: '', budget: '' })
+    dismissRequestPanel()
+    window.setTimeout(() => setRequestToast(null), 3200)
+  }
+
+  const handleHomeownerSave = async (event) => {
+    event?.preventDefault?.()
+    if (!supabase || !session || !isHomeowner) return
+    setAccountSaving(true)
+    setAccountError(null)
+    setAccountMessage(null)
+
+    try {
+      const payload = {
+        auth_user: session.user.id,
+        display_name: homeownerForm.displayName,
+        neighborhood: homeownerForm.neighborhood,
+        notes: homeownerForm.notes,
+      }
+
+      const { data, error } = await supabase
+        .from('homeowners')
+        .upsert([payload], { onConflict: 'auth_user' })
+        .select()
+        .maybeSingle()
+
+      if (error) throw error
+      setHomeownerProfile(data)
+      setAccountMessage('Profile saved.')
+    } catch (error) {
+      setAccountError(error?.message ?? 'Unable to save profile')
+    } finally {
+      setAccountSaving(false)
+    }
+  }
+
+  const handleProProfileSave = async (event) => {
+    event?.preventDefault?.()
+    if (!supabase || !session || !isProPersona) return
+    setAccountSaving(true)
+    setProfileError(null)
+    setAccountError(null)
+    setAccountMessage(null)
+
+    const workflowList = proProfileForm.workflow
+      .split('\n')
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+
+    const payload = {
+      title: proProfileForm.title,
+      owner: proProfileForm.owner,
+      description: proProfileForm.description,
+      availability: proProfileForm.availability,
+      min_bid: proProfileForm.minBid,
+      workflow_tools: workflowList,
+    }
+
+    try {
+      const query = proProfile?.id
+        ? supabase.from('service_pros').update(payload).eq('id', proProfile.id)
+        : supabase.from('service_pros').insert([{ ...payload, auth_user: session.user.id }])
+
+      const { data, error } = await query.select().maybeSingle()
+      if (error) throw error
+      setProProfile(data)
+      setAccountMessage('Business profile updated.')
+    } catch (error) {
+      setAccountError(error?.message ?? 'Unable to save business profile')
+    } finally {
+      setAccountSaving(false)
+    }
+  }
+
+  const handleHomeownerFieldChange = (field, value) => {
+    setHomeownerForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }))
+  }
+
+  const handleProFormChange = (field, value) => {
+    setProProfileForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }))
+  }
+
   const deckStats = useMemo(
     () => [
       { label: 'Matches sent', value: matchesSent },
@@ -1131,32 +1215,33 @@ function App() {
     [matchesSent, savedCount, deckLength],
   )
 
-  const authDisabled = !supabase
-  const isSignUpView = authView === 'signUp'
-  const isProPersona = userPersona === 'pro'
   const selectedThread =
     messageThreads.find((thread) => thread.id === selectedThreadId) ?? messageThreads[0] ?? null
-  const canSendMessage = Boolean(messageInput.trim())
+  const canSendMessage = Boolean(messageInput.trim() && selectedThread)
   const renderMessagingPanel = (variant = 'desktop') => (
     <div className={`messages-card ${variant}`}>
       <div className="messages-list">
-        {messageThreads.map((thread) => (
-          <button
-            key={thread.id}
-            type="button"
-            className={`thread-item ${thread.id === selectedThread?.id ? 'active' : ''}`}
-            onClick={() => handleThreadSelect(thread.id)}
-          >
-            <div>
-              <strong>{thread.name}</strong>
-              <span>{thread.job}</span>
-            </div>
-            <div className="thread-meta">
-              <span>{thread.status}</span>
-              <span>{thread.lastActive}</span>
-            </div>
-          </button>
-        ))}
+        {messageThreads.length === 0 ? (
+          <p className="muted">Match someone to chat.</p>
+        ) : (
+          messageThreads.map((thread) => (
+            <button
+              key={thread.id}
+              type="button"
+              className={`thread-item ${thread.id === selectedThread?.id ? 'active' : ''}`}
+              onClick={() => handleThreadSelect(thread.id)}
+            >
+              <div>
+                <strong>{thread.name}</strong>
+                <span>{thread.job}</span>
+              </div>
+              <div className="thread-meta">
+                <span>{thread.status}</span>
+                <span>{thread.lastActive}</span>
+              </div>
+            </button>
+          ))
+        )}
       </div>
       <div className="thread-panel">
         {selectedThread ? (
@@ -1169,15 +1254,19 @@ function App() {
               <span>{selectedThread.status}</span>
             </div>
             <div className="thread-body">
-              {selectedThread.messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`chat-bubble ${message.from === 'pro' ? 'self' : 'client'}`}
-                >
-                  <p>{message.text}</p>
-                  <span>{message.timestamp}</span>
-                </div>
-              ))}
+              {selectedThread.messages.length === 0 ? (
+                <p className="muted">No messages yet. Say hey!</p>
+              ) : (
+                selectedThread.messages.map((message) => (
+                  <div
+                    key={message.id}
+                    className={`chat-bubble ${message.from === 'self' ? 'self' : 'client'}`}
+                  >
+                    <p>{message.text}</p>
+                    <span>{message.timestamp}</span>
+                  </div>
+                ))
+              )}
             </div>
             <form className="chat-input" onSubmit={handleSendMessage}>
               <input
@@ -1192,69 +1281,225 @@ function App() {
             </form>
           </>
         ) : (
-          <p className="muted">Select a chat to start messaging.</p>
+          <p className="muted">Match someone to chat.</p>
         )}
       </div>
     </div>
   )
 
-  return (
-    <div className={`app-shell theme-${activeDeck}`}>
-      <header className="app-header">
-        <div className="branding">
-          <div className="logo-mark">
-            jobs<span>&</span>bids
-          </div>
-          <span className="beta-pill">beta</span>
-        </div>
-        <p className="deck-subtitle">{deckInfo.subtitle}</p>
-        <div className="tab-group">
-          {Object.entries(deckConfig).map(([deckId, config]) => (
-            <button
-              key={deckId}
-              type="button"
-              className={`tab ${deckId === activeDeck ? 'active' : ''}`}
-              onClick={() => setActiveDeck(deckId)}
-            >
-              <span className="tab-label">{config.tabLabel}</span>
-              <span className="tab-description">{config.tabDescription}</span>
-            </button>
-          ))}
-        </div>
-        <div className="sync-status">
-          <span>
-            {syncing
-              ? 'Syncing Supabase…'
-              : hasSupabaseConfig
-                ? 'Supabase live data active'
-                : 'Using local sample deck'}
-          </span>
-          {syncError && <span className="sync-error">{syncError}</span>}
-          {supabase && (
-            <span>
-              {activityStatus === 'saving'
-                ? 'Logging swipe…'
-                : activityStatus === 'error'
-                  ? 'Activity log error'
-                  : 'Activity log ready'}
-            </span>
-          )}
-          {activityError && <span className="sync-error">{activityError}</span>}
-        </div>
-      </header>
+  const authDisabled = !supabase
+  const isSignUpView = authView === 'signUp'
+  const viewSubtitles = {
+    feed: deckInfo.subtitle,
+    messages: 'Chat with matches and keep bids moving.',
+    ops: 'Ops suite tools, stats, and queue.',
+    account: 'Manage your persona + profile.',
+    request: 'Draft your service request.',
+  }
+  const headerSubtitle = session
+    ? viewSubtitles[activeView] ?? deckInfo.subtitle
+    : 'Sign in with Supabase to unlock the deck.'
+  const deckPositionLabel = hasDeckData
+    ? `${Math.min(activeIndex + 1, deckLength)}/${deckLength} in deck`
+    : '0 cards loaded'
+  const emptyDeckMessage = syncing
+    ? 'Syncing Supabase deck…'
+    : hasSupabaseConfig
+      ? 'No live cards yet. Add rows in Supabase to start matching.'
+      : 'Connect Supabase credentials to load jobs & pros.'
+  const desktopTabs = !session
+    ? []
+    : [
+        { id: 'feed', label: 'Feed' },
+        { id: 'messages', label: 'Messages' },
+        ...(isProPersona ? [{ id: 'ops', label: 'Ops' }] : []),
+        { id: 'account', label: 'Account' },
+      ]
+  const mobileTabs = !session
+    ? []
+    : isHomeowner
+      ? [
+          { id: 'feed', label: 'Swipe', icon: '⚡' },
+          { id: 'request', label: 'Request', icon: '+' },
+          { id: 'messages', label: 'Messages', icon: '💬' },
+          { id: 'account', label: 'Account', icon: '👤' },
+        ]
+      : [
+          { id: 'feed', label: 'Swipe', icon: '⚡' },
+          { id: 'messages', label: 'Messages', icon: '💬' },
+          { id: 'ops', label: 'Ops', icon: '📊' },
+          { id: 'account', label: 'Account', icon: '👤' },
+        ]
+  const showLanding = !session
+  const showFab = session && !isMobile && isHomeowner && activeView === 'feed'
 
-      <main className={`layout ${isMobile ? 'layout-mobile' : ''}`}>
-        {(!isMobile || mobileView === 'swipe') && (
-        <section className="stage">
-          <div className="progress-bar">
-            <div className="progress-track">
-              <div className="progress-fill" style={{ width: `${queueProgress}%` }} />
+  const renderAuthLanding = () => (
+    <section className="landing">
+      <div className="landing-card">
+        <div className="landing-copy">
+          <span className="label">Persona gate</span>
+          <h1>Log in to jobs&bids</h1>
+          <p>Pick homeowner or service pro mode to unlock the live feed.</p>
+        </div>
+        {authDisabled ? (
+          <p className="muted">
+            Add VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY to enable Supabase auth.
+          </p>
+        ) : (
+          <form className="auth-form" onSubmit={handleAuthSubmit}>
+            <div className="persona-selector">
+              <span>Choose your persona</span>
+              <div className="persona-options">
+                <button
+                  type="button"
+                  className={`persona-btn ${personaChoice === 'homeowner' ? 'active' : ''}`}
+                  onClick={() => setPersonaChoice('homeowner')}
+                >
+                  <strong>Homeowner / requester</strong>
+                  <span>Swipe service pros, draft requests.</span>
+                </button>
+                <button
+                  type="button"
+                  className={`persona-btn ${personaChoice === 'pro' ? 'active' : ''}`}
+                  onClick={() => setPersonaChoice('pro')}
+                >
+                  <strong>Business / service pro</strong>
+                  <span>Bid on homeowner jobs & manage ops.</span>
+                </button>
+              </div>
             </div>
-            <span className="progress-label">
-              {activeIndex + 1}/{deckLength} in deck
-            </span>
-          </div>
+            <label>
+              <span>Email</span>
+              <input
+                type="email"
+                value={authCredentials.email}
+                onChange={(event) => handleCredentialChange('email', event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              <span>Password</span>
+              <input
+                type="password"
+                value={authCredentials.password}
+                onChange={(event) => handleCredentialChange('password', event.target.value)}
+                required
+              />
+            </label>
+            {personaChoice === 'pro' && (
+              <label>
+                <span>Business name</span>
+                <input
+                  type="text"
+                  value={authCredentials.business}
+                  onChange={(event) => handleCredentialChange('business', event.target.value)}
+                  required={isSignUpView}
+                />
+              </label>
+            )}
+            {authError && <p className="auth-error">{authError}</p>}
+            {authSuccess && <p className="auth-success">{authSuccess}</p>}
+            <button type="submit" className="auth-cta" disabled={authLoading}>
+              {authLoading ? 'Working…' : isSignUpView ? 'Create account' : 'Sign in'}
+            </button>
+            <button
+              type="button"
+              className="auth-secondary"
+              onClick={() => setAuthView(isSignUpView ? 'signIn' : 'signUp')}
+              disabled={authLoading}
+            >
+              {isSignUpView ? 'Already have an account? Log in' : 'Need an account? Sign up'}
+            </button>
+          </form>
+        )}
+      </div>
+    </section>
+  )
 
+  const renderRequestPanel = (variant = 'desktop') => (
+    <form className={`request-panel ${variant}`} onSubmit={handleDraftRequest}>
+      <div className="panel-head">
+        <div>
+          <span className="label">Request service</span>
+          <strong>Draft your project</strong>
+        </div>
+        {variant === 'desktop' && (
+          <button type="button" className="ghost-close" onClick={dismissRequestPanel}>
+            Close
+          </button>
+        )}
+      </div>
+      <label>
+        <span>Title</span>
+        <input
+          type="text"
+          value={requestForm.title}
+          onChange={(event) => handleRequestFieldChange('title', event.target.value)}
+          placeholder="ex. Backyard lighting install"
+          required
+        />
+      </label>
+      <label>
+        <span>Description</span>
+        <textarea
+          value={requestForm.description}
+          onChange={(event) => handleRequestFieldChange('description', event.target.value)}
+          placeholder="Share scope, access notes, timing, and vibe."
+          rows={4}
+          required
+        />
+      </label>
+      <label>
+        <span>Budget (optional)</span>
+        <input
+          type="text"
+          value={requestForm.budget}
+          onChange={(event) => handleRequestFieldChange('budget', event.target.value)}
+          placeholder="$500 - $750"
+        />
+      </label>
+      <button type="submit" className="auth-cta">
+        Save draft
+      </button>
+    </form>
+  )
+
+  const renderPlaceholderCard = (message) => (
+    <article className="swipe-card placeholder-card">
+      <div className="placeholder-pill-row">
+        <span className="placeholder-pill" />
+        <span className="placeholder-pill short" />
+      </div>
+      <div className="placeholder-line xlarge" />
+      <div className="placeholder-line medium" />
+      <div className="placeholder-tags">
+        <span className="placeholder-pill tiny" />
+        <span className="placeholder-pill tiny" />
+        <span className="placeholder-pill tiny" />
+      </div>
+      <div className="placeholder-grid">
+        <span className="placeholder-pill medium" />
+        <span className="placeholder-pill medium" />
+        <span className="placeholder-pill medium" />
+      </div>
+      <div className="placeholder-lines">
+        <span className="placeholder-line" />
+        <span className="placeholder-line short" />
+      </div>
+      <p className="placeholder-text">{message}</p>
+    </article>
+  )
+
+  const renderFeedView = () => (
+    <main className={`layout ${isMobile ? 'layout-mobile' : ''}`}>
+      <section className="stage">
+        <div className="progress-bar">
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${queueProgress}%` }} />
+          </div>
+          <span className="progress-label">{deckPositionLabel}</span>
+        </div>
+        {hasDeckData ? (
           <article className={`swipe-card ${swipeDirection ? `swipe-${swipeDirection}` : ''}`}>
             <div className="card-top">
               <span className="pill">{deckInfo.kicker}</span>
@@ -1290,8 +1535,8 @@ function App() {
                     <strong>{activeCard.timeframe}</strong>
                   </div>
                   <div>
-                    <span className="label">Vibe</span>
-                    <strong>Wants a go-to partner</strong>
+                    <span className="label">Location</span>
+                    <strong>{activeCard.location}</strong>
                   </div>
                 </>
               ) : (
@@ -1326,89 +1571,82 @@ function App() {
                     backgroundImage: activeCard.coverImage ? `url(${activeCard.coverImage})` : undefined,
                   }}
                 >
-                  {activeCard.profileImage && (
-                    <img
-                      src={activeCard.profileImage}
-                      alt={`${activeCard.owner} avatar`}
-                      className="profile-avatar"
-                    />
-                  )}
-                  <div>
-                    <strong>{activeCard.owner}</strong>
-                    <p>{activeCard.vibe}</p>
-                  </div>
-                  <div className="profile-metrics">
-                    <span>{activeCard.reviews}+ reviews</span>
-                    <span>{activeCard.wins} wins</span>
+                  <div className="profile-owner">
+                    <img src={activeCard.profileImage} alt={activeCard.owner} />
+                    <div>
+                      <strong>{activeCard.owner}</strong>
+                      <span>{activeCard.title}</span>
+                    </div>
                   </div>
                 </div>
-
-                {abilities.length > 0 && (
+                <div className="profile-meta">
                   <div>
-                    <span className="label">Signature abilities</span>
-                    <div className="tag-row compact abilities-row">
+                    <span>Wins</span>
+                    <strong>{activeCard.wins}</strong>
+                  </div>
+                  <div>
+                    <span>Travel</span>
+                    <strong>{activeCard.travel}</strong>
+                  </div>
+                  <div>
+                    <span>Vibe</span>
+                    <strong>{activeCard.vibe}</strong>
+                  </div>
+                </div>
+                <div className="profile-grid">
+                  <div>
+                    <strong>Abilities</strong>
+                    <ul>
                       {abilities.map((ability) => (
-                        <span key={ability} className="tag">
-                          {ability}
-                        </span>
+                        <li key={ability}>{ability}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <strong>Workflow tools</strong>
+                    <ul>
+                      {workflowTools.map((tool) => (
+                        <li key={tool}>{tool}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                {workSamples.length > 0 && (
+                  <div className="work-samples">
+                    <div className="work-head">
+                      <strong>Work samples</strong>
+                      <span>Recent drops</span>
+                    </div>
+                    <div className="work-grid">
+                      {workSamples.map((sample) => (
+                        <div key={sample.id} className="work-card">
+                          {sample.image && <img src={sample.image} alt={sample.title} />}
+                          <div>
+                            <strong>{sample.title}</strong>
+                            <span>{sample.description}</span>
+                            <span className="label">{sample.scope}</span>
+                          </div>
+                        </div>
                       ))}
                     </div>
                   </div>
                 )}
-
-                {workSamples.length > 0 && (
-                  <div className="work-samples">
-                    {workSamples.map((sample) => (
-                      <div key={sample.id} className="work-card">
-                        {sample.image && <img src={sample.image} alt={sample.title} />}
-                        <div>
-                          <strong>{sample.title}</strong>
-                          <p>{sample.description}</p>
-                          <span>{sample.scope}</span>
-                        </div>
-                      </div>
-                    ))}
+                {productivityUpgrades.length > 0 && (
+                  <div className="upgrade-list">
+                    <div>
+                      <strong>Productivity upgrades</strong>
+                      <span>Teams stay in flow</span>
+                    </div>
+                    <ul>
+                      {productivityUpgrades.map((upgrade) => (
+                        <li key={upgrade.label}>
+                          <strong>{upgrade.label}</strong>
+                          <span>{upgrade.detail}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
-              </div>
-            )}
-
-            <div className="stats-row">
-              {statsEntries.map((metric) => (
-                <div key={metric.label}>
-                  <span className="label">{metric.label}</span>
-                  <strong>{metric.value}</strong>
-                </div>
-              ))}
-            </div>
-
-            {!isRequestDeck && (
-              <div className="workflow-grid">
-                <div className="workflow-card">
-                  <div className="workflow-head">
-                    <strong>Workflow autopilot</strong>
-                    <span>Boost response + CSAT</span>
-                  </div>
-                  <ul>
-                    {workflowTools.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="workflow-card accent">
-                  <div className="workflow-head">
-                    <strong>Productivity upgrades</strong>
-                    <span>Teams stay in flow</span>
-                  </div>
-                  <ul>
-                    {productivityUpgrades.map((upgrade) => (
-                      <li key={upgrade.label}>
-                        <strong>{upgrade.label}</strong>
-                        <span>{upgrade.detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
               </div>
             )}
 
@@ -1468,27 +1706,29 @@ function App() {
               </div>
             )}
           </article>
-
-          <div className="action-row">
-            {actionButtons.map((action) => (
-              <button
-                key={action.id}
-                type="button"
-                className={`action-btn action-${action.id}`}
-                onClick={() => handleAction(action.id)}
-                disabled={Boolean(swipeDirection)}
-              >
-                <span className="action-emoji">{action.emoji}</span>
-                <div>
-                  <strong>{action.label}</strong>
-                  <span>{action.detail}</span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
+        ) : (
+          renderPlaceholderCard(emptyDeckMessage)
         )}
-        {(!isMobile || mobileView === 'ops') && (
+        <div className="action-row">
+          {actionButtons.map((action) => (
+            <button
+              key={action.id}
+              type="button"
+              className={`action-btn action-${action.id}`}
+              onClick={() => handleAction(action.id)}
+              disabled={Boolean(swipeDirection) || !hasDeckData}
+            >
+              <span className="action-emoji">{action.emoji}</span>
+              <div>
+                <strong>{action.label}</strong>
+                <span>{action.detail}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+        <p className="deck-hint">{hasDeckData ? deckHint : emptyDeckMessage}</p>
+      </section>
+      {!isMobile && (
         <aside className="sidebar">
           <div className="streak-card">
             <div className="streak-top">
@@ -1501,224 +1741,309 @@ function App() {
             </div>
             <p>Keep swiping right to surface at the top of the live feed.</p>
           </div>
+        </aside>
+      )}
+    </main>
+  )
 
-          <div className="auth-card">
-            <div className="auth-head">
-              <div>
-                <span className="label">Pro studio</span>
-                <strong>{session ? 'Welcome back' : 'Create your business login'}</strong>
-              </div>
-              {session && (
-                <span className="auth-email">{session.user?.email}</span>
-              )}
-            </div>
-            {authDisabled ? (
-              <p className="muted">Connect Supabase credentials to unlock account login.</p>
-            ) : session ? (
-              <>
-                <p className="muted">
-                  Signed in as {userPersona ?? '—'}.{' '}
-                  {isProPersona
-                    ? 'Head to the Ops Suite to update your availability and bids.'
-                    : 'You are in homeowner mode — swipe jobs + invite pros.'}
-                </p>
-                <button type="button" className="auth-cta" onClick={handleSignOut}>
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <form className="auth-form" onSubmit={handleAuthSubmit}>
-                {isSignUpView && (
-                  <div className="persona-selector">
-                    <span>This choice can’t be changed later.</span>
-                    <div className="persona-options">
-                      <button
-                        type="button"
-                        className={`persona-btn ${personaChoice === 'homeowner' ? 'active' : ''}`}
-                        onClick={() => setPersonaChoice('homeowner')}
-                      >
-                        <strong>Homeowner / requester</strong>
-                        <span>Swipe jobs, post projects, invite pros.</span>
-                      </button>
-                      <button
-                        type="button"
-                        className={`persona-btn ${personaChoice === 'pro' ? 'active' : ''}`}
-                        onClick={() => setPersonaChoice('pro')}
-                      >
-                        <strong>Business / service pro</strong>
-                        <span>Bid on jobs, manage Ops Suite tools.</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-                <label>
-                  <span>Email</span>
-                  <input
-                    type="email"
-                    value={authCredentials.email}
-                    onChange={(event) => handleCredentialChange('email', event.target.value)}
-                    required
-                  />
-                </label>
-                <label>
-                  <span>Password</span>
-                  <input
-                    type="password"
-                    value={authCredentials.password}
-                    onChange={(event) => handleCredentialChange('password', event.target.value)}
-                    required
-                  />
-                </label>
-                {isSignUpView && personaChoice === 'pro' && (
-                  <label>
-                    <span>Business name</span>
-                    <input
-                      type="text"
-                      value={authCredentials.business}
-                      onChange={(event) => handleCredentialChange('business', event.target.value)}
-                      required
-                    />
-                  </label>
-                )}
-                {authError && <p className="auth-error">{authError}</p>}
-                {authSuccess && <p className="auth-success">{authSuccess}</p>}
-                <button type="submit" className="auth-cta" disabled={authLoading}>
-                  {authLoading ? 'Working…' : isSignUpView ? 'Create account' : 'Log in'}
-                </button>
+  const renderOpsView = () => (
+    <section className="ops-view">
+      <div className="scoreboard">
+        {deckStats.map((metric) => (
+          <div key={metric.label}>
+            <span className="label">{metric.label}</span>
+            <strong>{metric.value}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="platform-suite">
+        <div className="platform-head">
+          <div>
+            <span className="label">jobs&bids services</span>
+            <strong>Ops suite</strong>
+          </div>
+          <span className="platform-note">Included</span>
+        </div>
+        <div className="platform-grid">
+          {platformTools.map((tool) => (
+            <div key={tool.id} className="platform-card">
+              <span className="platform-status">{tool.status}</span>
+              <strong>{tool.title}</strong>
+              <span className="platform-tagline">{tool.tagline}</span>
+              <p>{tool.description}</p>
+              {tool.status === 'Beta' && (
                 <button
                   type="button"
-                  className="auth-toggle"
-                  onClick={() => {
-                    setAuthView(isSignUpView ? 'signIn' : 'signUp')
-                    setAuthError(null)
-                    setAuthSuccess(null)
-                    if (!isSignUpView) {
-                      setPersonaChoice('pro')
-                      setAuthCredentials((prev) => ({ ...prev, business: '' }))
-                    }
-                  }}
+                  className={`beta-btn ${betaOptIns[tool.id] ? 'joined' : ''}`}
+                  onClick={() => handleBetaOptIn(tool.id)}
                 >
-                  {isSignUpView ? 'Already have an account? Log in' : 'Need an account? Sign up'}
+                  {betaOptIns[tool.id] ? 'Beta joined' : 'Join beta'}
                 </button>
-              </form>
-            )}
-          </div>
-
-          <div className="scoreboard">
-            {deckStats.map((metric) => (
-              <div key={metric.label}>
-                <span className="label">{metric.label}</span>
-                <strong>{metric.value}</strong>
-              </div>
-            ))}
-          </div>
-
-          <div className="platform-suite">
-            <div className="platform-head">
-              <div>
-                <span className="label">jobs&bids services</span>
-                <strong>Ops suite</strong>
-              </div>
-              <span className="platform-note">Included</span>
+              )}
             </div>
-            <div className="platform-grid">
-              {platformTools.map((tool) => (
-                <div key={tool.id} className="platform-card">
-                  <span className="platform-status">{tool.status}</span>
-                  <strong>{tool.title}</strong>
-                  <span className="platform-tagline">{tool.tagline}</span>
-                  <p>{tool.description}</p>
-                  {tool.status === 'Beta' && (
-                    <button
-                      type="button"
-                      className={`beta-btn ${betaOptIns[tool.id] ? 'joined' : ''}`}
-                      onClick={() => handleBetaOptIn(tool.id)}
-                    >
-                      {betaOptIns[tool.id] ? 'Beta joined' : 'Join beta'}
-                    </button>
-                  )}
-                </div>
+          ))}
+        </div>
+      </div>
+      <div className="match-feed">
+        <h4>Recent matches</h4>
+        {recentMatches.length === 0 ? (
+          <p className="muted">Swipe right to log your first match on this deck.</p>
+        ) : (
+          recentMatches.map((match) => (
+            <div key={match.id} className="match-item">
+              <div>
+                <strong>{match.title}</strong>
+                <span>{match.subtitle}</span>
+              </div>
+              <div className="match-meta">
+                <span>{match.detail}</span>
+                <span>{match.time}</span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+      <div className="queue-card">
+        <span className="label">Next in deck</span>
+        {nextCard ? (
+          <>
+            <strong>{nextCard.title}</strong>
+            <p>
+              {isRequestDeck
+                ? nextCard.requester
+                : `${nextCard.owner} · ${nextCard.rating ?? '—'}★`}
+            </p>
+            <div className="tag-row compact">
+              {nextCardTags.slice(0, 2).map((tag) => (
+                <span key={tag} className="tag">
+                  {tag}
+                </span>
               ))}
             </div>
-          </div>
-
-          <div className="messages-wrapper">{renderMessagingPanel('desktop')}</div>
-
-          <div className="match-feed">
-            <h4>Recent matches</h4>
-            {recentMatches.length === 0 ? (
-              <p className="muted">Swipe right to log your first match on this deck.</p>
-            ) : (
-              recentMatches.map((match) => (
-                <div key={match.id} className="match-item">
-                  <div>
-                    <strong>{match.title}</strong>
-                    <span>{match.subtitle}</span>
-                  </div>
-                  <div className="match-meta">
-                    <span>{match.detail}</span>
-                    <span>{match.time}</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          <div className="queue-card">
-            <span className="label">Next in deck</span>
-            {nextCard ? (
-              <>
-                <strong>{nextCard.title}</strong>
-                <p>
-                  {isRequestDeck
-                    ? nextCard.requester
-                    : `${nextCard.owner} · ${nextCard.rating}★`}
-                </p>
-                <div className="tag-row compact">
-                  {nextCardTags.slice(0, 2).map((tag) => (
-                    <span key={tag} className="tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <p className="muted">Queue cleared. More cards coming soon.</p>
-            )}
-          </div>
-        </aside>
+          </>
+        ) : (
+          <p className="muted">Queue cleared. More cards coming soon.</p>
         )}
+      </div>
+    </section>
+  )
 
-        {isMobile && mobileView === 'messages' && (
-          <section className="messages-mobile">{renderMessagingPanel('mobile')}</section>
+  const renderAccountView = () => {
+    if (!session) return null
+    return (
+      <section className="account-view">
+        <div className="account-card">
+          <div className="account-head">
+            <div>
+              <span className="label">Account</span>
+              <strong>{isHomeowner ? 'Homeowner profile' : 'Pro profile'}</strong>
+            </div>
+            <span className="auth-email">{session.user?.email}</span>
+          </div>
+          {accountError && <p className="auth-error">{accountError}</p>}
+          {accountMessage && <p className="auth-success">{accountMessage}</p>}
+          {isHomeowner ? (
+            <form className="account-form" onSubmit={handleHomeownerSave}>
+              <label>
+                <span>Display name</span>
+                <input
+                  type="text"
+                  value={homeownerForm.displayName}
+                  onChange={(event) => handleHomeownerFieldChange('displayName', event.target.value)}
+                />
+              </label>
+              <label>
+                <span>Neighborhood</span>
+                <input
+                  type="text"
+                  value={homeownerForm.neighborhood}
+                  onChange={(event) => handleHomeownerFieldChange('neighborhood', event.target.value)}
+                />
+              </label>
+              <label>
+                <span>Notes</span>
+                <textarea
+                  rows={4}
+                  value={homeownerForm.notes}
+                  onChange={(event) => handleHomeownerFieldChange('notes', event.target.value)}
+                />
+              </label>
+              <button type="submit" className="auth-cta" disabled={accountSaving}>
+                {accountSaving ? 'Saving…' : 'Save profile'}
+              </button>
+            </form>
+          ) : (
+            <form className="account-form" onSubmit={handleProProfileSave}>
+              <label>
+                <span>Business name</span>
+                <input
+                  type="text"
+                  value={proProfileForm.title}
+                  onChange={(event) => handleProFormChange('title', event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                <span>Point of contact</span>
+                <input
+                  type="text"
+                  value={proProfileForm.owner}
+                  onChange={(event) => handleProFormChange('owner', event.target.value)}
+                />
+              </label>
+              <label>
+                <span>Description</span>
+                <textarea
+                  rows={4}
+                  value={proProfileForm.description}
+                  onChange={(event) => handleProFormChange('description', event.target.value)}
+                />
+              </label>
+              <label>
+                <span>Availability</span>
+                <input
+                  type="text"
+                  value={proProfileForm.availability}
+                  onChange={(event) => handleProFormChange('availability', event.target.value)}
+                />
+              </label>
+              <label>
+                <span>Minimum bid</span>
+                <input
+                  type="text"
+                  value={proProfileForm.minBid}
+                  onChange={(event) => handleProFormChange('minBid', event.target.value)}
+                />
+              </label>
+              <label>
+                <span>Workflow notes</span>
+                <textarea
+                  rows={3}
+                  value={proProfileForm.workflow}
+                  onChange={(event) => handleProFormChange('workflow', event.target.value)}
+                  placeholder="One tool per line"
+                />
+              </label>
+              <button type="submit" className="auth-cta" disabled={accountSaving}>
+                {accountSaving ? 'Saving…' : 'Update profile'}
+              </button>
+              {!proProfile && (
+                <button
+                  type="button"
+                  className="auth-secondary"
+                  onClick={() => handleCreateProProfile('sample')}
+                  disabled={profileLoading}
+                >
+                  {profileLoading ? 'Loading sample…' : 'Load sample profile'}
+                </button>
+              )}
+            </form>
+          )}
+          <button type="button" className="ghost-close" onClick={handleSignOut}>
+            Sign out
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <div className={`app-shell theme-${activeDeck}`}>
+      <header className="app-header">
+        <div className="branding">
+          <div className="logo-mark">
+            jobs<span>&</span>bids
+          </div>
+          <span className="beta-pill">beta</span>
+          {session && (
+            <span className="persona-pill">{isHomeowner ? 'Homeowner mode' : 'Pro mode'}</span>
+          )}
+        </div>
+        <p className="deck-subtitle">{headerSubtitle}</p>
+        {!isMobile && desktopTabs.length > 0 && (
+          <div className="view-tabs">
+            {desktopTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`tab ${activeView === tab.id ? 'active' : ''}`}
+                onClick={() => setActiveView(tab.id)}
+              >
+                <span className="tab-label">{tab.label}</span>
+              </button>
+            ))}
+          </div>
         )}
-      </main>
+        <div className="sync-status">
+          <span>
+            {syncing
+              ? 'Syncing Supabase…'
+              : hasSupabaseConfig
+                ? 'Supabase live data active'
+                : 'Connect Supabase env vars to load decks'}
+          </span>
+          {syncError && <span className="sync-error">{syncError}</span>}
+          {supabase && (
+            <span>
+              {activityStatus === 'saving'
+                ? 'Logging swipe…'
+                : activityStatus === 'error'
+                  ? 'Activity log error'
+                  : 'Activity log ready'}
+            </span>
+          )}
+          {activityError && <span className="sync-error">{activityError}</span>}
+        </div>
+      </header>
 
-      {isMobile && (
+      {showLanding ? (
+        renderAuthLanding()
+      ) : (
+        <>
+          {activeView === 'feed' && renderFeedView()}
+          {activeView === 'messages' && (
+            <section className="messages-wrapper">
+              {renderMessagingPanel(isMobile ? 'mobile' : 'desktop')}
+            </section>
+          )}
+          {activeView === 'ops' && isProPersona && renderOpsView()}
+          {activeView === 'account' && renderAccountView()}
+          {isMobile && isHomeowner && activeView === 'request' && (
+            <section className="request-mobile">{renderRequestPanel('mobile')}</section>
+          )}
+        </>
+      )}
+
+      {session && isMobile && mobileTabs.length > 0 && (
         <nav className="mobile-nav">
-          <button
-            type="button"
-            className={mobileView === 'swipe' ? 'active' : ''}
-            onClick={() => setMobileView('swipe')}
-          >
-            Swipe
-          </button>
-          <button
-            type="button"
-            className={mobileView === 'messages' ? 'active' : ''}
-            onClick={() => setMobileView('messages')}
-          >
-            Messages
-          </button>
-          <button
-            type="button"
-            className={mobileView === 'ops' ? 'active' : ''}
-            onClick={() => setMobileView('ops')}
-          >
-            Ops
-          </button>
+          {mobileTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={activeView === tab.id ? 'active' : ''}
+              onClick={() => setActiveView(tab.id)}
+              aria-label={tab.label}
+            >
+              <span className={`nav-circle ${activeView === tab.id ? 'active' : ''}`}>
+                {tab.icon ?? tab.label.charAt(0)}
+              </span>
+              <span className="nav-label">{tab.label}</span>
+            </button>
+          ))}
         </nav>
       )}
+
+      {showFab && (
+        <button type="button" className="request-fab" onClick={() => setShowRequestPanel(true)}>
+          +
+        </button>
+      )}
+
+      {showRequestPanel && !isMobile && (
+        <div className="request-overlay">{renderRequestPanel('desktop')}</div>
+      )}
+
+      {requestToast && <div className="request-toast">{requestToast}</div>}
 
       {profileOnboarding && session && isProPersona && (
         <div className="onboarding-overlay">
