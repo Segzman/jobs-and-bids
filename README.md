@@ -25,6 +25,7 @@ Create these tables (or views) so the UI can hydrate everything from Supabase:
 
 - `job_requests` — columns like `title`, `requester`, `description`, `budget`, `timeframe`, `location`, plus JSON columns for `tags`, `highlights`, `bids`, and `stats`.
 - `service_pros` — columns like `title`, `owner`, `description`, `rating`, `reviews`, `specialties` (JSON), `badges` (JSON), `boosts` (JSON), `availability`, `min_bid`, `last_win`, `travel`, `stats` (JSON), `recent_wins` (JSON).
+- For richer pro profiles add optional columns: `profile_image` (text), `cover_image` (text), `abilities` (jsonb), `work_samples` (jsonb array of `{ title, description, scope, image }`), `workflow_tools` (jsonb), `productivity_upgrades` (jsonb array of `{ label, detail }`).
 - `swipe_events` — columns such as `session_id` (text), `deck` (text), `action` (text), `card_id` (text), `card_title` (text), `card_requester` (text), `card_owner` (text), `card_rating` (numeric), `card_summary` (text), `metadata` (jsonb, default `{}`), `created_at` (timestamp, default `now()`). Row Level Security can allow inserts/selects for anon users so swipe logs sync in real time.
 
 Any JSON/text column is parsed at runtime; if a record is missing data, the app gracefully falls back to the seeded deck. Once your `.env.local` is configured, the UI will show “Supabase live data active” when the sync succeeds.
@@ -40,3 +41,9 @@ Swipe actions (match/skip/save) keep working offline, but when Supabase creds ar
 - Bid cards highlight pricing/risk signals (amount, ETA, badges) in a larger typographic system for quicker comparisons.
 - The productivity grid surfaces auto-reminders, CRM syncs, supply tracking, and other QoL upgrades so crews can brag about the ops stack that keeps them winning.
 - The sidebar now promotes the hosted Jobs & Bids Ops Suite (reminder engine, source concierge, instant invoicing, docs desk) so teams know the business tools baked into the platform.
+
+## Pro accounts & login flow
+
+- Supabase Auth (email + password) powers pro account creation and login directly from the sidebar.
+- Enable email/password in your Supabase project, then create users via the embedded form; sign-ups store `business_name` inside the user’s metadata.
+- Signed-in pros see their email + quick access to the Ops Suite, while signed-out visitors can toggle between “Create account” and “Log in”.

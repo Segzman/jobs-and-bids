@@ -429,6 +429,24 @@ const toObjectArray = (value, fallback = []) =>
     )
     .filter((entry) => entry.label || entry.value)
 
+const toWorkSamples = (value) =>
+  toArray(value)
+    .map((sample, index) => ({
+      id: sample?.id ?? buildId(`sample-${index}`),
+      title: sample?.title ?? `Project ${index + 1}`,
+      description: sample?.description ?? 'Scope coming soon.',
+      scope: sample?.scope ?? sample?.location ?? '',
+      image: sample?.image ?? sample?.photo ?? '',
+    }))
+    .filter((sample) => sample.title || sample.description || sample.image)
+
+const toUpgradeList = (value, fallback = []) =>
+  toArray(value, fallback).map((entry, index) =>
+    typeof entry === 'object' && entry !== null
+      ? entry
+      : { label: String(entry ?? `Upgrade ${index + 1}`), detail: '' },
+  )
+
 const normalizeRequestRow = (row = {}) => {
   const bids = toArray(row.bids).map((bid, index) => ({
     ...bid,
@@ -481,6 +499,18 @@ const normalizeProRow = (row = {}) => {
       { label: 'Avg bid', value: row.avg_bid ?? '—' },
     ]),
     recentWins,
+    profileImage: row.profileImage ?? row.profile_image ?? '',
+    coverImage: row.coverImage ?? row.cover_image ?? '',
+    abilities: toArray(row.abilities),
+    workSamples: toWorkSamples(row.workSamples ?? row.work_samples),
+    workflowTools: toArray(row.workflowTools ?? row.workflow_tools),
+    productivityUpgrades: toUpgradeList(
+      row.productivityUpgrades ?? row.productivity_upgrades,
+      row.productivityUpgrades ?? [
+        { label: 'Client hub', detail: 'Shared dashboard with approvals' },
+        { label: 'Crew sync', detail: 'Automated check-ins + recaps' },
+      ],
+    ),
   }
 }
 
@@ -561,6 +591,16 @@ function App() {
   const [syncError, setSyncError] = useState(null)
   const [activityStatus, setActivityStatus] = useState('idle')
   const [activityError, setActivityError] = useState(null)
+  const [session, setSession] = useState(null)
+  const [authView, setAuthView] = useState('signIn')
+  const [authLoading, setAuthLoading] = useState(false)
+  const [authError, setAuthError] = useState(null)
+  const [authSuccess, setAuthSuccess] = useState(null)
+  const [authCredentials, setAuthCredentials] = useState({
+    email: '',
+    password: '',
+    business: '',
+  })
 
   const cards = activeDeck === 'requests' ? requestDeck : prosDeck
   const deckLength = cards.length || 1
@@ -647,6 +687,32 @@ function App() {
 
   useEffect(() => {
     if (!supabase) return
+    let active = true
+
+    const loadSession = async () => {
+      const { data } = await supabase.auth.getSession()
+      if (active) {
+        setSession(data.session)
+      }
+    }
+
+    loadSession()
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+      if (!newSession) {
+        setAuthCredentials((creds) => ({ ...creds, password: '' }))
+      }
+    })
+
+    return () => {
+      active = false
+      listener?.subscription?.unsubscribe?.()
+    }
+  }, [supabase])
+
+  useEffect(() => {
+    if (!supabase) return
     let ignore = false
 
     const loadActivity = async () => {
@@ -720,6 +786,57 @@ function App() {
     },
     [sessionId, supabase],
   )
+
+  const handleAuthSubmit = async (event) => {
+    event.preventDefault()
+    if (!supabase) return
+    setAuthLoading(true)
+    setAuthError(null)
+    setAuthSuccess(null)
+
+    try {
+      if (authView === 'signUp') {
+        if (!authCredentials.business) {
+          throw new Error('Business name required to create a pro profile.')
+        }
+        const { error } = await supabase.auth.signUp({
+          email: authCredentials.email,
+          password: authCredentials.password,
+          options: {
+            data: {
+              business_name: authCredentials.business,
+            },
+          },
+        })
+        if (error) throw error
+        setAuthSuccess('Check your inbox to confirm your pro account.')
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: authCredentials.email,
+          password: authCredentials.password,
+        })
+        if (error) throw error
+        setAuthSuccess('Signed in — welcome back!')
+      }
+    } catch (error) {
+      setAuthError(error?.message ?? 'Auth request failed')
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  const handleSignOut = async () => {
+    if (!supabase) return
+    await supabase.auth.signOut()
+    setAuthSuccess(null)
+  }
+
+  const handleCredentialChange = (field, value) => {
+    setAuthCredentials((prev) => ({
+      ...prev,
+      [field]: value,
+    }))
+  }
 
   const handleAction = (direction) => {
     if (swipeDirection) return
@@ -800,6 +917,9 @@ function App() {
     ],
     [matchesSent, savedCount, deckLength],
   )
+
+  const authDisabled = !supabase
+  const isSignUpView = authView === 'signUp'
 
   return (
     <div className={`app-shell theme-${activeDeck}`}>
@@ -1101,6 +1221,78 @@ function App() {
               <div style={{ width: `${(Math.min(streak, 5) / 5) * 100}%` }} />
             </div>
             <p>Keep swiping right to surface at the top of the live feed.</p>
+          </div>
+
+          <div className="auth-card">
+            <div className="auth-head">
+              <div>
+                <span className="label">Pro studio</span>
+                <strong>{session ? 'Welcome back' : 'Create your business login'}</strong>
+              </div>
+              {session && (
+                <span className="auth-email">{session.user?.email}</span>
+              )}
+            </div>
+            {authDisabled ? (
+              <p className="muted">Connect Supabase credentials to unlock account login.</p>
+            ) : session ? (
+              <>
+                <p className="muted">
+                  You’re synced. Head to the Ops Suite to update your availability and bids.
+                </p>
+                <button type="button" className="auth-cta" onClick={handleSignOut}>
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <form className="auth-form" onSubmit={handleAuthSubmit}>
+                <label>
+                  <span>Email</span>
+                  <input
+                    type="email"
+                    value={authCredentials.email}
+                    onChange={(event) => handleCredentialChange('email', event.target.value)}
+                    required
+                  />
+                </label>
+                <label>
+                  <span>Password</span>
+                  <input
+                    type="password"
+                    value={authCredentials.password}
+                    onChange={(event) => handleCredentialChange('password', event.target.value)}
+                    required
+                  />
+                </label>
+                {isSignUpView && (
+                  <label>
+                    <span>Business name</span>
+                    <input
+                      type="text"
+                      value={authCredentials.business}
+                      onChange={(event) => handleCredentialChange('business', event.target.value)}
+                      required
+                    />
+                  </label>
+                )}
+                {authError && <p className="auth-error">{authError}</p>}
+                {authSuccess && <p className="auth-success">{authSuccess}</p>}
+                <button type="submit" className="auth-cta" disabled={authLoading}>
+                  {authLoading ? 'Working…' : isSignUpView ? 'Create account' : 'Log in'}
+                </button>
+                <button
+                  type="button"
+                  className="auth-toggle"
+                  onClick={() => {
+                    setAuthView(isSignUpView ? 'signIn' : 'signUp')
+                    setAuthError(null)
+                    setAuthSuccess(null)
+                  }}
+                >
+                  {isSignUpView ? 'Already have an account? Log in' : 'Need an account? Sign up'}
+                </button>
+              </form>
+            )}
           </div>
 
           <div className="scoreboard">
