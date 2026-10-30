@@ -3,13 +3,39 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, FileText, DollarSign, X } from 'lucide-react'
 import { InvoiceBuilder } from '../CRM/InvoiceBuilder'
 import { InvoiceView } from '../CRM/InvoiceView'
+import { supabase } from '../../lib/supabaseClient'
 
-export function ChatThread({ thread, onBack, onSend, isPro }) {
+export function ChatThread({ thread, onBack, onSend, onLiveMessage, isPro }) {
     const [input, setInput] = useState('')
     const [showActions, setShowActions] = useState(false)
     const [showBuilder, setShowBuilder] = useState(null) // 'invoice' | 'estimate' | null
     const [viewInvoice, setViewInvoice] = useState(null)
     const scrollRef = useRef(null)
+
+    // Live refs so the realtime callback never reads a closed-over prop
+    const onLiveRef = useRef(onLiveMessage)
+    onLiveRef.current = onLiveMessage
+    const threadIdRef = useRef(thread?.id)
+    threadIdRef.current = thread?.id
+
+    // Supabase realtime: live message inserts for the open thread.
+    // No-ops in seeded/offline mode (supabase client is null).
+    useEffect(() => {
+        if (!supabase || !thread?.id) return undefined
+
+        const channel = supabase
+            .channel(`chat-${thread.id}`)
+            .on(
+                'postgres_changes',
+                { event: 'INSERT', schema: 'public', table: 'messages' },
+                (payload) => onLiveRef.current(threadIdRef.current, payload.new)
+            )
+            .subscribe()
+
+        return () => {
+            supabase.removeChannel(channel)
+        }
+    }, [supabase, thread?.id])
 
     useEffect(() => {
         if (scrollRef.current) {

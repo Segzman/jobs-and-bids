@@ -83,6 +83,24 @@ function App() {
     ))
   }
 
+  // Live message from Supabase realtime (postgres_changes on `messages`)
+  const handleLiveMessage = (threadId, row) => {
+    if (!row) return
+    setThreads(prev => prev.map(t =>
+      t.id === threadId
+        ? {
+          ...t,
+          lastMessage: row.content ?? '',
+          lastActive: 'Just now',
+          unread: true,
+          messages: t.messages.some(m => m.id === row.id)
+            ? t.messages
+            : [...t.messages, { id: row.id, text: row.content, type: 'text', from: 'them' }]
+        }
+        : t
+    ))
+  }
+
   const handleServiceRequest = (data) => {
     console.log('New Service Request:', data)
     // In a real app, we'd save this to Supabase 'job_requests' table
@@ -153,7 +171,7 @@ function App() {
       case 'messages':
         if (selectedThreadId) {
           const thread = threads.find(t => t.id === selectedThreadId)
-          return <ChatThread thread={thread} onBack={handleBackToThreads} onSend={handleSendMessage} isPro={isPro} />
+          return <ChatThread thread={thread} onBack={handleBackToThreads} onSend={handleSendMessage} onLiveMessage={handleLiveMessage} isPro={isPro} />
         }
         return <ChatList threads={threads} onSelect={handleThreadSelect} />
       case 'ops':
