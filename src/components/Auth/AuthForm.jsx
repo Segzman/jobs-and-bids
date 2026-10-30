@@ -167,6 +167,27 @@ export function AuthForm({ onSuccess }) {
                         {isSignUp ? 'Already have an account? Log in' : 'New here? Create account'}
                     </button>
                 </div>
+
+                {!supabase && (
+                    <div className="mt-6 border-t border-slate-100 pt-5 text-center space-y-3">
+                        <p className="text-xs text-slate-400">No Supabase configured: explore with seed data</p>
+                        <div className="flex gap-3">
+                            {[['homeowner', 'Demo as Homeowner'], ['pro', 'Demo as Pro']].map(([p, label]) => (
+                                <button
+                                    key={p}
+                                    type="button"
+                                    onClick={() => {
+                                        localStorage.setItem('jb-demo-persona', p)
+                                        window.dispatchEvent(new Event('jb-demo'))
+                                    }}
+                                    className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:border-blue-300 hover:text-blue-600 transition-colors"
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </form>
         </motion.div>
     )

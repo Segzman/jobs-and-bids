@@ -8,8 +8,17 @@ export function useAuth() {
 
   useEffect(() => {
     if (!supabase) {
+      // Demo mode: no Supabase configured, so the persona picked on the auth screen
+      // (stored in localStorage) stands in for a session and the app runs on seed data.
+      const applyDemo = () => {
+        const persona = localStorage.getItem('jb-demo-persona')
+        setSession(persona ? { demo: true, user: { user_metadata: { persona } } } : null)
+        setUserPersona(persona)
+      }
+      applyDemo()
       setLoading(false)
-      return
+      window.addEventListener('jb-demo', applyDemo)
+      return () => window.removeEventListener('jb-demo', applyDemo)
     }
 
     let mounted = true
@@ -45,7 +54,11 @@ export function useAuth() {
   }, [])
 
   const signOut = async () => {
-    if (!supabase) return
+    if (!supabase) {
+      localStorage.removeItem('jb-demo-persona')
+      window.dispatchEvent(new Event('jb-demo'))
+      return
+    }
     await supabase.auth.signOut()
   }
 
