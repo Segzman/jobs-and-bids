@@ -120,7 +120,7 @@ export const seedServicePros = [
             },
         ],
         profileImage: 'https://images.unsplash.com/photo-1504593811423-6dd665756598?auto=format&fit=crop&w=350&q=80',
-        coverImage: 'https://images.unsplash.com/photo-1455778977538-0421dfbfbf38?auto=format&fit=crop&w=1200&q=80',
+        coverImage: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80',
         abilities: [
             'HEPA-certified containment',
             'Short-term rental turnovers',
