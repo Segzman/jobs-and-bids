@@ -247,7 +247,26 @@ export const seedRequests = [
         timeframe: 'Next week',
         location: 'Palo Alto',
         tags: ['Electrical', 'Outdoor', 'Lighting'],
-        highlights: ['Flexible timing', 'Materials provided'],        stats: [{ label: 'Watchers', value: '12' }, { label: 'Bids', value: '3' }]
+        highlights: ['Flexible timing', 'Materials provided'],
+        bids: [
+            {
+                id: 'bid-1',
+                pro: 'Sunset Electric Co.',
+                amount: '$620',
+                rating: '4.9★',
+                eta: 'Free sample board · visit in 3 days',
+                badges: ['Permit ready', 'EV rebate paperwork', 'Boot covers'],
+            },
+            {
+                id: 'bid-2',
+                pro: 'Baja Builds & Repair',
+                amount: '$560',
+                rating: '4.92★',
+                eta: 'On-site Thursday 8 AM',
+                badges: ['Licensed + bonded', 'Milestone photos'],
+            },
+        ],
+        stats: [{ label: 'Watchers', value: '12' }, { label: 'Bids', value: '3' }]
     },
     {
         id: 'req-2',
@@ -258,6 +277,17 @@ export const seedRequests = [
         timeframe: 'ASAP',
         location: 'Mountain View',
         tags: ['Tile', 'Plumbing', 'Repair'],
-        highlights: ['Small job', 'Cash payment'],        stats: [{ label: 'Watchers', value: '5' }, { label: 'Bids', value: '1' }]
+        highlights: ['Small job', 'Cash payment'],
+        bids: [
+            {
+                id: 'bid-3',
+                pro: 'Baja Builds & Repair',
+                amount: '$385',
+                rating: '4.92★',
+                eta: 'Starts tomorrow, 1-day job',
+                badges: ['Licensed + bonded', 'On-time streak'],
+            },
+        ],
+        stats: [{ label: 'Watchers', value: '5' }, { label: 'Bids', value: '1' }]
     }
 ]

@@ -96,6 +96,27 @@ export function SwipeCard({ data, onSwipe, isFront, isNext }) {
                     <p className="text-slate-600 leading-relaxed line-clamp-3">
                         {data.description}
                     </p>
+                    {(data.bids || []).length > 0 && (
+                        <div className="mt-3 space-y-2">
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Top bids</p>
+                            {data.bids.slice(0, 2).map(bid => (
+                                <div key={bid.id} className="flex flex-wrap items-center gap-2 bg-slate-50 rounded-xl px-3 py-2">
+                                    <span className="text-sm font-bold text-slate-800">{bid.amount || 'Open bid'}</span>
+                                    {bid.rating && <span className="text-xs text-slate-500">{bid.rating}</span>}
+                                    {bid.eta && (
+                                        <span className="text-xs font-medium text-blue-600 bg-blue-50 rounded-full px-2 py-0.5">
+                                            {bid.eta}
+                                        </span>
+                                    )}
+                                    {(bid.badges || []).map(badge => (
+                                        <span key={badge} className="text-xs text-slate-500 bg-white border border-slate-100 rounded-full px-2 py-0.5">
+                                            {badge}
+                                        </span>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 <div className="flex justify-between items-end border-t border-slate-100 pt-4 mt-2">
