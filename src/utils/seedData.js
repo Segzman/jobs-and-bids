@@ -227,6 +227,16 @@ export const seedServicePros = [
     },
 ]
 
+export const seedReviews = [
+    { id: 'rev-1', pro_id: 'pro-1', author_name: 'Sarah Jenkins', rating: 5, comment: 'Wired the whole patio in an afternoon. Photos of every checkpoint.' },
+    { id: 'rev-2', pro_id: 'pro-1', author_name: 'Priya N., Mountain View', rating: 5, comment: 'EV paperwork handled start to finish. Panel looks spotless.' },
+    { id: 'rev-3', pro_id: 'pro-1', author_name: 'Tom W.', rating: 4, comment: 'Great work, ran about an hour late.' },
+    { id: 'rev-4', pro_id: 'pro-2', author_name: 'David Chen', rating: 5, comment: 'Move-out reset was spotless — got our deposit back in full.' },
+    { id: 'rev-5', pro_id: 'pro-2', author_name: 'Ravi M.', rating: 5, comment: 'Same-day crew and photo receipts for the landlord.' },
+    { id: 'rev-6', pro_id: 'pro-3', author_name: 'Elena R.', rating: 5, comment: 'Deck stairs rebuilt and left the site cleaner than they found it.' },
+    { id: 'rev-7', pro_id: 'pro-3', author_name: 'Marcus T.', rating: 5, comment: 'Milestone photos made the re-tiling stress-free.' },
+]
+
 export const seedRequests = [
     {
         id: 'req-1',
@@ -237,8 +247,7 @@ export const seedRequests = [
         timeframe: 'Next week',
         location: 'Palo Alto',
         tags: ['Electrical', 'Outdoor', 'Lighting'],
-        highlights: ['Flexible timing', 'Materials provided'],
-        stats: [{ label: 'Watchers', value: '12' }, { label: 'Bids', value: '3' }]
+        highlights: ['Flexible timing', 'Materials provided'],        stats: [{ label: 'Watchers', value: '12' }, { label: 'Bids', value: '3' }]
     },
     {
         id: 'req-2',
@@ -249,7 +258,6 @@ export const seedRequests = [
         timeframe: 'ASAP',
         location: 'Mountain View',
         tags: ['Tile', 'Plumbing', 'Repair'],
-        highlights: ['Small job', 'Cash payment'],
-        stats: [{ label: 'Watchers', value: '5' }, { label: 'Bids', value: '1' }]
+        highlights: ['Small job', 'Cash payment'],        stats: [{ label: 'Watchers', value: '5' }, { label: 'Bids', value: '1' }]
     }
 ]

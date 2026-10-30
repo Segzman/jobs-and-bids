@@ -1,5 +1,26 @@
 export const buildId = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 9)}`
 
+// Mirror of the pro_rating_summary Supabase view for seeded data:
+// avg rating + review count always come from reviews, never a default.
+export const aggregateReviews = (rows = [], reviews = []) => {
+    const byPro = new Map()
+    reviews.forEach((review) => {
+        const list = byPro.get(review.pro_id) ?? []
+        list.push(Number(review.rating) || 0)
+        byPro.set(review.pro_id, list)
+    })
+    return rows.map((row) => {
+        const list = byPro.get(row.id) ?? byPro.get(row.pro_id)
+        if (!list || list.length === 0) return row
+        const avg = list.reduce((sum, val) => sum + val, 0) / list.length
+        return {
+            ...row,
+            rating: Math.round(avg * 100) / 100,
+            reviews: list.length,
+        }
+    })
+}
+
 export const toArray = (value, fallback = []) => {
     if (!value && value !== 0) return [...fallback]
     if (Array.isArray(value)) return value

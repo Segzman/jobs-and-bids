@@ -92,6 +92,10 @@ begin
   if not exists (select 1 from information_schema.columns where table_name = 'job_requests' and column_name = 'status') then
     alter table public.job_requests add column status text default 'open' check (status in ('open', 'in_progress', 'completed'));
   end if;
+
+  if not exists (select 1 from information_schema.columns where table_name = 'job_requests' and column_name = 'bids') then
+    alter table public.job_requests add column bids jsonb default '[]'::jsonb;
+  end if;
 end $$;
 
 alter table public.job_requests enable row level security;
@@ -155,7 +159,43 @@ create policy "Users can insert messages."
   on messages for insert
   with check ( auth.uid() = sender_id );
 
--- 6. Triggers
+-- 6. Reviews Table
+create table if not exists public.reviews (
+  id uuid default uuid_generate_v4() primary key,
+  pro_id uuid references public.service_pros(id) on delete cascade not null,
+  author_name text,
+  rating numeric not null check (rating >= 1 and rating <= 5),
+  comment text,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+alter table public.reviews enable row level security;
+
+drop policy if exists "Reviews are viewable by everyone." on reviews;
+create policy "Reviews are viewable by everyone."
+  on reviews for select
+  using ( true );
+
+drop policy if exists "Signed-in users can leave reviews." on reviews;
+create policy "Signed-in users can leave reviews."
+  on reviews for insert
+  with check ( auth.role() = 'authenticated' );
+
+-- 7. Rating Aggregation View
+-- Single source of truth for the `rating` and `reviews` numbers shown on
+-- service-pro cards: average rating + review count per pro, computed in SQL.
+create or replace view public.pro_rating_summary as
+select
+  sp.id as pro_id,
+  round(avg(r.rating)::numeric, 2) as avg_rating,
+  count(r.id) as review_count
+from public.service_pros sp
+left join public.reviews r on r.pro_id = sp.id
+group by sp.id;
+
+grant select on public.pro_rating_summary to anon, authenticated;
+
+-- 8. Triggers
 drop trigger if exists on_auth_user_created on auth.users;
 
 create or replace function public.handle_new_user()
