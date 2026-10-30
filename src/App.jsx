@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from './hooks/useAuth'
 import { AuthScreen } from './components/Auth/AuthScreen'
 import { AppShell } from './components/Layout/AppShell'
@@ -84,7 +84,7 @@ function App() {
   }
 
   // Live message from Supabase realtime (postgres_changes on `messages`)
-  const handleLiveMessage = (threadId, row) => {
+  const handleLiveMessage = useCallback((threadId, row) => {
     if (!row) return
     setThreads(prev => prev.map(t =>
       t.id === threadId
@@ -99,7 +99,7 @@ function App() {
         }
         : t
     ))
-  }
+  }, [])
 
   const handleServiceRequest = (data) => {
     console.log('New Service Request:', data)

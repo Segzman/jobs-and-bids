@@ -12,14 +12,10 @@ export function ChatThread({ thread, onBack, onSend, onLiveMessage, isPro }) {
     const [viewInvoice, setViewInvoice] = useState(null)
     const scrollRef = useRef(null)
 
-    // Live refs so the realtime callback never reads a closed-over prop
-    const onLiveRef = useRef(onLiveMessage)
-    onLiveRef.current = onLiveMessage
-    const threadIdRef = useRef(thread?.id)
-    threadIdRef.current = thread?.id
-
     // Supabase realtime: live message inserts for the open thread.
     // No-ops in seeded/offline mode (supabase client is null).
+    // The effect resubscribes whenever the open thread changes, so the
+    // callback can use the closure values directly.
     useEffect(() => {
         if (!supabase || !thread?.id) return undefined
 
@@ -28,14 +24,14 @@ export function ChatThread({ thread, onBack, onSend, onLiveMessage, isPro }) {
             .on(
                 'postgres_changes',
                 { event: 'INSERT', schema: 'public', table: 'messages' },
-                (payload) => onLiveRef.current(threadIdRef.current, payload.new)
+                (payload) => onLiveMessage(thread.id, payload.new)
             )
             .subscribe()
 
         return () => {
             supabase.removeChannel(channel)
         }
-    }, [supabase, thread?.id])
+    }, [thread?.id, onLiveMessage])
 
     useEffect(() => {
         if (scrollRef.current) {

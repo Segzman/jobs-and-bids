@@ -92,7 +92,7 @@ export function useDeck(type) { // type: 'requests' | 'pros'
         return () => {
             supabase.removeChannel(channel)
         }
-    }, [supabase, type, fetchDeck])
+    }, [type, fetchDeck])
 
     const swipe = useCallback(async (direction, card) => {
         // Optimistic update
