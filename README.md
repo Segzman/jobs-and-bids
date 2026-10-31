@@ -1,67 +1,94 @@
 # Jobs & Bids
 
-Swipe-friendly React marketplace where homeowners can post jobs and top-rated crews can pitch back with rich bids (ratings, ETA, badges, etc.). The experience is powered by Vite + Supabase so you can either run on seeded demo data or hydrate both decks from your Supabase tables.
+A swipe-based services marketplace where homeowners browse service pros with a deck of cards, homeowners and pros match into chats, and pros send invoices and estimates from the conversation, built with React, Vite, Tailwind CSS, and Supabase.
+
+![demo](docs/demo.gif)
+
+## Features
+
+- Persona-based dual decks. Homeowners swipe through service pros; pros swipe through job requests. The persona is chosen at signup and drives which deck loads.
+- Rich bid cards. Job request cards embed up to two bids, each with the bidder, amount, rating, ETA, and service or safety badges, so homeowners compare bids on one card.
+- Aggregated ratings. Pro rating and review counts come from the `reviews` table through the `pro_rating_summary` SQL view. Offline, the same aggregation runs on seeded reviews with the identical algorithm in `src/utils/data.js`.
+- Match simulation. Swiping right has a 50 percent chance of opening a new chat thread with the matched card.
+- Messaging with billing. Pro chat threads can send invoices and estimates through an inline builder; the message renders as a clickable invoice card with line items and totals.
+- Ops dashboard. Pros get a job list with statuses (In Progress, Scheduled, Pending) plus a recent invoice feed with paid and overdue states.
+- Supabase Auth. Email and password signup and login; pros store a business name and both personas store their persona in user metadata.
+- Realtime updates. When Supabase is configured, inserts on `job_requests` or `service_pros` refresh the deck live, and inserts on `messages` appear in the open thread without a reload. All channels are removed on unmount.
+- Seeded offline mode. Without Supabase environment variables the client is null, subscriptions never open, and everything runs on seed data in `src/utils/seedData.js`.
+- Mobile first navigation. A bottom nav (Swipe, Chat, Ops, Profile) for phones, a top bar for desktop; the Ops tab is hidden for homeowners.
+
+## Tech stack
+
+- React 19 and Vite 7
+- Tailwind CSS 4 with PostCSS, plus custom CSS per component
+- framer-motion for swipe animations and modals
+- lucide-react icons
+- @supabase/supabase-js 2 for Auth, Postgres data, and Realtime (`postgres_changes` channels)
+- ESLint 9 with react-hooks and react-refresh plugins
+
+## Architecture
+
+```
+src/
+  components/
+    Auth/        AuthScreen and AuthForm (signup, login, persona selector)
+    Deck/        SwipeDeck, SwipeCard, Controls (like, nope, rewind placeholders)
+    Homeowner/   ServiceRequestForm modal
+    Messaging/   ChatList and ChatThread, including InvoiceBuilder and InvoiceView
+    CRM/         JobManager (jobs and invoices), InvoiceBuilder, InvoiceView
+    Dashboard/   OpsDashboard
+    Layout/      AppShell, TopBar, BottomNav
+    Profile/     UserProfile
+  hooks/
+    useAuth.js   Supabase session and persona state
+    useDeck.js   deck fetching, normalization, realtime refresh, swipe persistence
+  lib/
+    supabaseClient.js  Supabase client, null when env vars are missing
+  utils/
+    data.js      row normalization and review aggregation
+    seedData.js  offline demo pros, job requests, and reviews
+supabase_schema.sql   tables, RLS policies, pro_rating_summary view, profile trigger
+crm_schema.sql        invoices and estimates tables with RLS policies
+```
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in your Supabase anon key
+cp .env.example .env.local
 npm run dev
 ```
 
-The production bundle can be verified with `npm run build`.
+`.env.local` accepts two variables (see `.env.example`):
 
-## Supabase integration
-
-The client lives in `src/lib/supabaseClient.js` and expects two environment variables:
-
-```bash
-VITE_SUPABASE_URL=https://bbycxtivialrqhcfrbmk.supabase.co
+```
+VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-public-anon-key
 ```
 
-Create these tables (or views) so the UI can hydrate everything from Supabase:
+Both variables are optional. With them, the app reads and writes Supabase; without them it runs entirely on seeded data.
 
-- `job_requests` — columns like `title`, `requester`, `description`, `budget`, `timeframe`, `location`, plus JSON columns for `tags`, `highlights`, `bids`, and `stats`. Each entry in the `bids` JSON array is a bid payload: `amount`, `rating`, `eta`, and `badges` (array of short service/risk tags) — the swipe card renders all of them so homeowners compare bids quickly.
-- `service_pros` — columns like `title`, `owner`, `description`, `rating`, `reviews`, `specialties` (JSON), `badges` (JSON), `boosts` (JSON), `availability`, `min_bid`, `last_win`, `travel`, `stats` (JSON), `recent_wins` (JSON).
-- `reviews` — one row per customer review: `pro_id` (FK to `service_pros`), `author_name`, `rating` (1–5), `comment`, `created_at`. Viewable by everyone; signed-in users can insert.
-- `pro_rating_summary` (SQL view) — the single source of truth for the `rating` and `reviews` numbers shown on pro cards: `avg_rating` and `review_count` computed with `avg(r.rating)` / `count(r.id)` from the `reviews` table. The deck reads this view instead of trusting a static default column, so every number on screen traces back to the reviews table.
-- For richer pro profiles add optional columns: `profile_image` (text), `cover_image` (text), `abilities` (jsonb), `work_samples` (jsonb array of `{ title, description, scope, image }`), `workflow_tools` (jsonb), `productivity_upgrades` (jsonb array of `{ label, detail }`).
-- `swipe_events` — columns such as `session_id` (text), `deck` (text), `action` (text), `card_id` (text), `card_title` (text), `card_requester` (text), `card_owner` (text), `card_rating` (numeric), `card_summary` (text), `metadata` (jsonb, default `{}`), `created_at` (timestamp, default `now()`). Row Level Security can allow inserts/selects for anon users so swipe logs sync in real time.
+To connect a Supabase project, run `supabase_schema.sql` (creates `profiles`, `service_pros`, `job_requests`, `swipes`, `messages`, `reviews`, the `pro_rating_summary` view, and policies) and optionally `crm_schema.sql` (creates `invoices` and `estimates`), then enable email and password auth.
 
-Any JSON/text column is parsed at runtime; if a record is missing data, the app gracefully falls back to the seeded deck. Once your `.env.local` is configured, the UI will show “Supabase live data active” when the sync succeeds.
+Package scripts:
 
-## Real-time updates
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm run build` | Production bundle |
+| `npm run preview` | Serve the production build |
+| `npm run lint` | ESLint over the project |
 
-When Supabase creds are present, the app keeps updates live over Supabase Realtime (`postgres_changes` channels, all cleaned up on unmount):
+## Tests
 
-1. `useDeck` subscribes to `INSERT` events on `job_requests` (pro view) or `service_pros` (homeowner view); a new row refetches the deck, so fresh jobs and pros appear without a page reload.
-2. The open chat thread subscribes to `messages` inserts; incoming rows append to the thread immediately and mark it unread on the messages list.
-3. If `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are absent, the client is `null`, the subscriptions never open, and everything keeps working on seeded data offline.
+No test framework is configured in this repository. Verified locally: `npm run build` succeeds (about 2170 modules, roughly 116 KB gzipped JS). `npm run lint` currently reports 19 pre-existing `no-unused-vars` errors (unused framer-motion imports in several components, unused `buildId` and `history` in `useDeck.js`); they do not block the build.
 
-Swipe actions (match/skip/save) operate the same way: seeded/offline by default, persisting to `swipe_events` only when creds exist. They keep working offline, and when Supabase is configured the app will:
+## Limitations and roadmap
 
-1. Fetch existing rows from `swipe_events` to seed the streak + history sidebar.
-2. Persist every new swipe with context (deck, card title, etc.) so multiple devices share the same funnel data and analytics dashboards can read straight from Supabase.
-
-## Business profiles & productivity HUD
-
-- Service pros now include avatar + cover art, signature abilities, previous work galleries, and workflow automations so homeowners instantly understand their craft.
-- Service-pro ratings and review counts are not hardcoded: they are aggregated from the `reviews` table via the `pro_rating_summary` view (or from seeded reviews when running offline), so the numbers always trace back to real rows.
-- Bid cards highlight pricing/risk signals (amount, rating, ETA, badges) in a larger typographic system for quicker comparisons.
-- The productivity grid surfaces auto-reminders, CRM syncs, supply tracking, and other QoL upgrades so crews can brag about the ops stack that keeps them winning.
-- The sidebar now promotes the hosted Jobs & Bids Ops Suite (reminder engine, source concierge, instant invoicing, docs desk) so teams know the business tools baked into the platform.
-
-## Pro accounts & login flow
-
-- Supabase Auth (email + password) powers pro account creation and login directly from the sidebar.
-- Enable email/password in your Supabase project, then create users via the embedded form; sign-ups store `business_name` inside the user’s metadata.
-- Signed-in pros see their email + quick access to the Ops Suite, while signed-out visitors can toggle between “Create account” and “Log in”.
-- After signing up, the app shows an onboarding modal asking whether to auto-load a sample profile or start from scratch; no dummy data is pushed to Supabase unless the pro explicitly chooses the sample option.
-
-## Mobile & messaging updates
-
-- Mobile users get a Tinder-style bottom nav with tabs for `Swipe`, `Messages`, and `Ops`, plus a stacked-card look and action buttons.
-- In-app messaging is live when Supabase is configured: the open thread subscribes to `messages` inserts over Realtime and renders them the moment they land; without creds it stays a local, seeded experience. You can select a thread, reply, and watch timestamps update either way.
-- Ops Suite now includes beta opt-in buttons so teams can “Join beta” for features like Source Concierge without leaving the dashboard.
+- Chat threads, jobs, and invoices live in React state only. A refresh resets them. Persisting threads and CRM rows to Supabase is the next step.
+- Sent messages are local only. The realtime channel displays incoming `messages` inserts, but the client never inserts its own rows yet.
+- The homeowner service request form currently logs its data and closes. It does not yet insert into `job_requests`.
+- Swipe persistence writes to a `swipe_events` table that is not defined in `supabase_schema.sql` (the schema instead defines a differently shaped `swipes` table). The two need to be reconciled.
+- Matches are simulated client side with a random roll; there is no matches table or real pairing logic yet.
+- Rewind and boost controls on the deck are placeholders that alert "coming soon".
+- Pro profile extras (abilities, work samples, workflow tools, productivity upgrades) are normalized and seeded but not yet rendered on the card.
