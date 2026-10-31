@@ -14,7 +14,7 @@ A swipe-based services marketplace where homeowners browse service pros with a d
 - Ops dashboard. Pros get a job list with statuses (In Progress, Scheduled, Pending) plus a recent invoice feed with paid and overdue states.
 - Supabase Auth. Email and password signup and login; pros store a business name and both personas store their persona in user metadata.
 - Realtime updates. When Supabase is configured, inserts on `job_requests` or `service_pros` refresh the deck live, and inserts on `messages` appear in the open thread without a reload. All channels are removed on unmount.
-- Seeded offline mode. Without Supabase environment variables the client is null, subscriptions never open, and everything runs on seed data in `src/utils/seedData.js`.
+- Demo mode. Without Supabase environment variables the client is null, subscriptions never open, and the sign-in screen offers "Demo as Homeowner" and "Demo as Pro" so anyone can explore the app on the seed data in `src/utils/seedData.js`.
 - Mobile first navigation. A bottom nav (Swipe, Chat, Ops, Profile) for phones, a top bar for desktop; the Ops tab is hidden for homeowners.
 
 ## Tech stack
@@ -66,7 +66,7 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-public-anon-key
 ```
 
-Both variables are optional. With them, the app reads and writes Supabase; without them it runs entirely on seeded data.
+Both variables are optional. With them, the app reads and writes Supabase; without them it runs entirely on seeded data in demo mode.
 
 To connect a Supabase project, run `supabase_schema.sql` (creates `profiles`, `service_pros`, `job_requests`, `swipes`, `messages`, `reviews`, the `pro_rating_summary` view, and policies) and optionally `crm_schema.sql` (creates `invoices` and `estimates`), then enable email and password auth.
 
